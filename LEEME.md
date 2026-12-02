@@ -17,7 +17,9 @@ Subes una canción o un video (o eliges uno de tu biblioteca) y te devuelve la p
 - Puedes escuchar **Original / Instrumental / Solo voz**, descargar el instrumental o la voz en **MP3**, o **guardarlo en tu biblioteca** (sección Instrumentales) para mezclarlo con Auto Mix. Si era un video, se guarda el video con la música sin voz.
 
 ## Cómo actualizar tu página
-Sube a tu repositorio de GitHub Pages **todo** lo de esta carpeta, reemplazando lo anterior: `index.html`, `sw.js`, `manifest.webmanifest`, la carpeta `icons` y la carpeta nueva **`vendor`** (ahí va el motor de la IA; sus archivos más grandes pesan 13 MB, entran sin problema en GitHub). Tus canciones no se pierden.
+Lo mínimo: sube a tu repositorio `index.html` y `sw.js`, reemplazando los anteriores. Con eso ya funciona todo, la IA incluida: si falta la carpeta `vendor`, la app baja el motor de IA de internet la primera vez (25 MB) y lo guarda.
+
+Opcional: sube también la carpeta `vendor` (crea la carpeta en GitHub y arrastra sus archivos). Así la IA arranca un poco más rápido la primera vez. Tus canciones no se pierden.
 
 Si después de subirla ves el diseño viejo, cierra la app y ábrela otra vez (la primera vez se actualiza sola).
 

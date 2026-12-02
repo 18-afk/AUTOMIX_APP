@@ -1,12 +1,12 @@
 // Service worker: guarda la "cáscara" de la app para que abra sin internet.
 // Los videos NO pasan por aquí: viven en el almacenamiento del dispositivo.
-const CACHE = 'automix-v6';
-const SHELL = ['./', 'index.html', 'manifest.webmanifest', 'icons/icon.svg', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/maskable-512.png',
-  'vendor/lame.min.js', 'vendor/demix.js', 'vendor/demucs-dsp.js', 'vendor/ort.webgpu.bundle.min.mjs'];
+const CACHE = 'automix-v7';
+const SHELL = ['./', 'index.html', 'manifest.webmanifest', 'icons/icon.svg', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/maskable-512.png'];
+const EXTRA = ['vendor/lame.min.js', 'vendor/ort.webgpu.bundle.min.mjs'];   // opcionales: si no están, la app los baja de internet
 // El modelo de IA y el motor (ort-wasm-part*.wasm) los guarda la propia app en su caché 'amx-ia' la primera vez que se usan.
 
 self.addEventListener('install', e => {
-  e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).then(() => self.skipWaiting()));
+  e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL).then(() => Promise.all(EXTRA.map(u => c.add(u).catch(() => {}))))).then(() => self.skipWaiting()));
 });
 self.addEventListener('activate', e => {
   e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim()));
