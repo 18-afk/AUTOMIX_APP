@@ -2635,7 +2635,7 @@ $('#vzSave').onclick = async () => {
    Solo lectura (drive.readonly). Se baja un archivo a la vez directo al
    almacenamiento del navegador, así aguanta cientos de videos sin llenar la memoria.
    ========================================================= */
-const DRIVE_CLIENT_ID = '';
+const DRIVE_CLIENT_ID = '209221921835-886n3j7ea4tvn5ad687u543ctpv07juv.apps.googleusercontent.com';
 const jget = (k, d) => { try { return JSON.parse(ls.get(k, '')) ?? d; } catch { return d; } };
 const Drive = { token:null, exp:0, gisP:null, items:[], loading:false, err:'',
   stack: jget('amx.driveStack', [{id:'root', name:'Mi unidad'}]), mode: ls.get('amx.driveMode', 'video'),
