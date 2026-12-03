@@ -1,4 +1,23 @@
-# AutoMix MX: diseño nuevo + Quitar voz
+# AutoMix MX: Google Drive, liquid glass y app en tu iPhone
+
+## Lo nuevo
+- **Google Drive:** en el botón **+** toca **Desde Google Drive**, entra a tu carpeta y toca **Agregar**. Se bajan solos, **uno por uno**, directo al almacenamiento del celular o la compu, así que aguanta cientos de videos sin trabarse. Puedes seguir usando la app mientras bajan, pausar y continuar después (si cierras la app, sigue donde se quedó).
+- **Solo audio:** al elegir la carpeta puedes escoger **Video completo** o **Solo audio**. Solo audio saca el sonido del video sin perder calidad y pesa como 10 veces menos (400 videos de 50 MB = 20 GB; en solo audio, unos 2 GB). Se guarda la miniatura del video como portada.
+- **Diseño liquid glass:** botones y barras de vidrio con brillo en los bordes, fondo con colores que se mueven y que toma los colores de la canción que suena, pestañas con una "gota" que se desliza.
+- **Cola y temporizador:** en el reproductor completo, el botón de la lista muestra lo que sigue (tocas para saltar, la X para quitar) y un temporizador para dormir (15, 30, 45 min, 1 hora o al terminar la canción).
+- **Instalar en iPhone:** el botón de descarga en Inicio te enseña los pasos. Ya instalada se abre a pantalla completa, sin la barra ni el link de Safari.
+
+## Para que funcione Google Drive (una sola vez)
+Google pide que cada app tenga su "ID de cliente". Es gratis:
+1. Entra a console.cloud.google.com y crea un proyecto (ej. AutoMix).
+2. Busca **Google Drive API** y toca **Habilitar**.
+3. En **Google Auth Platform**: nombre de la app y tu correo, tipo **Externo**, y en **Público** agrégate como **usuario de prueba**.
+4. En **Clientes** crea uno de tipo **Aplicación web**; en "Orígenes de JavaScript autorizados" pon `https://18-afk.github.io`.
+5. Copia el ID de cliente y pégalo en la app (o ponlo en `DRIVE_CLIENT_ID` dentro de index.html para no pegarlo en cada dispositivo).
+
+Google avisa "Google no verificó esta app" la primera vez: toca **Continuar** (la app es tuya). El permiso dura una hora; si bajas muchos, la barra dirá "Toca para seguir".
+
+# Antes: diseño nuevo + Quitar voz
 
 ## Qué cambió
 - **Diseño nuevo**, estilo app de música moderna: fondo blanco o negro según tu celular/compu (modo claro y oscuro), títulos grandes, portadas cuadradas grandes y barras de vidrio translúcido.

@@ -1,8 +1,8 @@
 // Service worker: guarda la "cáscara" de la app para que abra sin internet.
 // Los videos NO pasan por aquí: viven en el almacenamiento del dispositivo.
-const CACHE = 'automix-v7';
-const SHELL = ['./', 'index.html', 'manifest.webmanifest', 'icons/icon.svg', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/maskable-512.png'];
-const EXTRA = ['vendor/lame.min.js', 'vendor/ort.webgpu.bundle.min.mjs'];   // opcionales: si no están, la app los baja de internet
+const CACHE = 'automix-v8';
+const SHELL = ['./', 'index.html', 'manifest.webmanifest', 'icons/icon.svg', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/maskable-512.png', 'icons/apple-touch-icon.png'];
+const EXTRA = ['vendor/lame.min.js', 'vendor/ort.webgpu.bundle.min.mjs', 'vendor/mediabunny.min.mjs'];   // opcionales: si no están, la app los baja de internet
 // El modelo de IA y el motor (ort-wasm-part*.wasm) los guarda la propia app en su caché 'amx-ia' la primera vez que se usan.
 
 self.addEventListener('install', e => {

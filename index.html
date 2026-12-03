@@ -10,10 +10,10 @@
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
-<link rel="apple-touch-icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="AutoMix">
 <style>
 /* VOICE everyday: a music player you live in
@@ -419,13 +419,125 @@ input[type=range]:disabled{opacity:.4}
   .stage video{max-height:70vh}
   .grab{display:none}
 }
+
+/* =================== Liquid glass =================== */
+:root{--lg-bg:rgba(255,255,255,.52);--lg-hi:rgba(255,255,255,.32);--lg-rim:rgba(255,255,255,.95);--lg-rim2:rgba(255,255,255,.18);
+  --lg-shadow:0 8px 30px rgba(0,0,0,.12),0 1px 2px rgba(0,0,0,.06);--lg-blur:blur(20px) saturate(210%) brightness(1.05);--drop:rgba(255,255,255,.7);--blob:.42}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--lg-bg:rgba(44,44,48,.42);--lg-hi:rgba(255,255,255,.1);--lg-rim:rgba(255,255,255,.42);--lg-rim2:rgba(255,255,255,.04);
+  --lg-shadow:0 10px 34px rgba(0,0,0,.5),0 1px 2px rgba(0,0,0,.3);--lg-blur:blur(20px) saturate(190%) brightness(.92);--drop:rgba(255,255,255,.16);--blob:.5}}
+:root[data-theme="dark"]{--lg-bg:rgba(44,44,48,.42);--lg-hi:rgba(255,255,255,.1);--lg-rim:rgba(255,255,255,.42);--lg-rim2:rgba(255,255,255,.04);
+  --lg-shadow:0 10px 34px rgba(0,0,0,.5),0 1px 2px rgba(0,0,0,.3);--lg-blur:blur(20px) saturate(190%) brightness(.92);--drop:rgba(255,255,255,.16);--blob:.5}
+.ambient{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden}
+.ambient i{position:absolute;width:70vmax;height:70vmax;border-radius:50%;opacity:var(--blob);will-change:transform}
+.ambient i:nth-child(1){left:-25vmax;top:-30vmax;background:radial-gradient(closest-side,#ff375f,transparent);animation:float1 32s ease-in-out infinite alternate}
+.ambient i:nth-child(2){right:-30vmax;top:10vh;background:radial-gradient(closest-side,#5e5ce6,transparent);animation:float2 38s ease-in-out infinite alternate}
+.ambient i:nth-child(3){left:10vw;bottom:-40vmax;background:radial-gradient(closest-side,#ff9f0a,transparent);opacity:calc(var(--blob) * .7);animation:float1 44s ease-in-out infinite alternate-reverse}
+@keyframes float1{to{transform:translate(18vw,14vh) scale(1.15)}}
+@keyframes float2{to{transform:translate(-16vw,20vh) scale(.9)}}
+.ambart{position:fixed;inset:-15%;z-index:0;pointer-events:none;background-size:cover;background-position:center;filter:blur(90px) saturate(1.6);opacity:0;transition:opacity 1s}
+.ambart.on{opacity:.38}
+.shell{position:relative;z-index:1}
+.lg,.round,.chip,.npbtn,.npicon,.pill,.mode,.nextup,.panel,.act,.bigopt,.seg,.viewsw,.searchbar,.cat,.dlbar{position:relative}
+.lg,.round,.chip,.viewsw,.searchbar,.panel,.act,.bigopt,.seg,.dlbar,.toast{
+  background:linear-gradient(165deg,var(--lg-hi),rgba(255,255,255,0) 46%),var(--lg-bg);
+  -webkit-backdrop-filter:var(--lg-blur);backdrop-filter:var(--lg-blur);box-shadow:var(--lg-shadow)}
+.lg::after,.round::after,.chip::after,.npbtn::after,.npicon::after,.pill::after,.mode::after,.nextup::after,.panel::after,.act::after,.bigopt::after,.seg::after,.viewsw::after,.searchbar::after,.dlbar::after,.toast::after,.cat::after{
+  content:"";position:absolute;inset:0;border-radius:inherit;padding:1px;pointer-events:none;
+  background:linear-gradient(150deg,var(--lg-rim),var(--lg-rim2) 34%,var(--lg-rim2) 66%,var(--lg-rim));
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude}
+.chip.on{background:var(--accent);color:#fff}
+.round{background-color:transparent}
+.panel{border-radius:20px}
+.bigopt,.act{border-radius:16px}
+.seg{border-radius:12px}
+.seg button.on,.viewsw button.on{background:var(--drop);box-shadow:inset 0 1px 0 rgba(255,255,255,.5),0 2px 8px rgba(0,0,0,.12)}
+.np .npbtn,.np .npicon,.np .pill,.np .mode,.np .nextup{-webkit-backdrop-filter:blur(16px) saturate(180%);backdrop-filter:blur(16px) saturate(180%);
+  background:linear-gradient(165deg,rgba(255,255,255,.22),rgba(255,255,255,.06) 50%),rgba(255,255,255,.08)}
+.np .pill.mix{background:#fff}
+.np .npicon.on,#favBtn.on{background:#fff}
+.np .nextup{border-radius:18px}
+:is(.round,.chip,.tab,.searchtab,.pill,.npbtn,.npicon,.act,.bigopt,.mini,.gobtn,.pillbtn,.cat){transition:transform .35s cubic-bezier(.3,1.7,.5,1),filter .2s}
+:is(.round,.chip,.tab,.searchtab,.pill,.npbtn,.npicon,.act,.bigopt,.mini,.gobtn,.pillbtn,.cat):active{transform:scale(1.07);filter:brightness(1.1)}
+/* barra inferior: cápsula de vidrio + burbuja de búsqueda */
+.dock{gap:10px;padding:0 14px calc(10px + var(--safe-b))}
+.mini{border-radius:26px}
+.mini.lg{background:linear-gradient(165deg,var(--lg-hi),rgba(255,255,255,0) 46%),var(--lg-bg)}
+.tabrow{display:flex;gap:10px;align-items:stretch}
+.tabs{flex:1;border-radius:32px;padding:4px;position:relative}
+.tabs .tab{position:relative;z-index:1;background:none!important}
+.tabs .drop{position:absolute;top:4px;bottom:4px;left:4px;width:0;border-radius:28px;background:var(--drop);z-index:0;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.6),inset 0 -1px 0 rgba(255,255,255,.15),0 2px 10px rgba(0,0,0,.1);transition:left .5s cubic-bezier(.3,1.35,.45,1),width .5s cubic-bezier(.3,1.35,.45,1),opacity .2s}
+.searchtab{width:62px;flex:none;border-radius:50%;display:grid;place-items:center;color:var(--ink2)}
+.searchtab svg{width:25px;height:25px}
+.searchtab.on{color:var(--accent)}
+.pages::before{content:"";position:absolute;left:0;right:0;top:0;height:calc(18px + var(--safe-t));z-index:4;pointer-events:none;
+  -webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);-webkit-mask:linear-gradient(#000 40%,transparent);mask:linear-gradient(#000 40%,transparent)}
+.hero{border-radius:26px}
+.hero::before{content:"";position:absolute;inset:0;border-radius:inherit;padding:1px;pointer-events:none;z-index:2;
+  background:linear-gradient(150deg,rgba(255,255,255,.7),rgba(255,255,255,.05) 35%,rgba(255,255,255,.05) 65%,rgba(255,255,255,.5));
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude}
+.tile .thumb,.row.card .thumb{border-radius:14px}
+.sheet{background:rgba(0,0,0,.18)}
+.sheet .box{border-radius:30px 30px 0 0;margin:0 6px}
+.optgroup{background:var(--lg-bg);border-radius:16px}
+/* descargas de Drive */
+.dlbar{position:fixed;z-index:6;right:14px;left:14px;bottom:calc(150px + var(--safe-b));border-radius:20px;padding:12px 14px;display:grid;gap:8px}
+.dlbar .top{display:flex;align-items:center;gap:10px;font-size:14px;font-weight:600}
+.dlbar .top .grow{flex:1}
+.dlbar .top svg{width:20px;height:20px;color:var(--accent)}
+.dlbar small{font-size:12px;color:var(--ink2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dlbar button{color:var(--accent);font-weight:600;font-size:14px}
+.dlbar .bar{height:4px}
+.drv{display:grid;gap:12px}
+.crumbs{display:flex;flex-wrap:wrap;gap:4px;font-size:14px;align-items:center}
+.crumbs button{color:var(--accent);font-weight:600;padding:4px 2px}
+.crumbs span{color:var(--ink3)}
+.dlist{max-height:44vh;overflow-y:auto;border-radius:16px;background:var(--lg-bg)}
+.dlist .opt svg{color:#4285f4}
+.drvsum{font-size:14px;color:var(--ink2)}
+.drvsum b{color:var(--ink)}
+.field{display:grid;gap:6px;font-size:14px;font-weight:600}
+.field input{height:44px;border-radius:12px;border:1px solid var(--sep);background:var(--bg3);padding:0 12px;font-size:16px;font-weight:400}
+.steps{margin:0;padding-left:22px;display:grid;gap:8px;font-size:15px;color:var(--ink2)}
+.steps b{color:var(--ink)}
+.steps code{font-size:13px;background:var(--fill);padding:1px 5px;border-radius:5px;overflow-wrap:anywhere}
+.istep{display:flex;gap:14px;align-items:center;padding:12px 14px;border-bottom:.5px solid var(--sep);font-size:15px}
+.istep:last-child{border:0}
+.istep .n{width:30px;height:30px;border-radius:50%;background:var(--accent);color:#fff;display:grid;place-items:center;font-weight:700;flex:none}
+.istep svg{color:#0a84ff;width:24px;height:24px;flex:none}
+.qrow{display:flex;align-items:center;gap:12px;padding:8px 12px;border-bottom:.5px solid var(--sep);cursor:pointer}
+.qrow .thumb{width:44px;height:44px;border-radius:8px}
+.qrow .info{flex:1}
+.qrow .t{font-size:15px}
+.qrow button{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;color:var(--ink2)}
+.qrow small{font-size:11px;font-weight:700;color:var(--accent)}
+.sleepseg{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px}
+.sleepseg button{padding:7px 12px;border-radius:999px;background:var(--fill);font-size:14px;font-weight:600}
+.sleepseg button.on{background:var(--accent);color:#fff}
+@media (min-width:900px){
+  .side{margin:10px 0 10px 10px;height:calc(100% - 20px);border-radius:26px;border:0}
+  .side.lg{background:linear-gradient(165deg,var(--lg-hi),rgba(255,255,255,0) 40%),var(--lg-bg)}
+  .lcd{margin:10px 10px 0 12px;border-radius:22px;border:0}
+  .lcd .screen{background:var(--fill);border-radius:12px}
+  .dlbar{left:auto;width:360px;bottom:20px;right:20px}
+  .pages::before{display:none}
+}
+.tabrow{pointer-events:auto}
+.linkbtn{color:var(--accent);font-size:14px;font-weight:600;padding:6px 0;display:block;margin:6px auto 0}
+.dfile{cursor:default}
+.btn:disabled{opacity:.45}
+.drv h3{margin:0}
+.toast{background:linear-gradient(165deg,var(--lg-hi),rgba(255,255,255,0) 46%),rgba(250,250,252,.88)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .toast{background:linear-gradient(165deg,var(--lg-hi),rgba(255,255,255,0) 46%),rgba(38,38,42,.88)}}
+:root[data-theme="dark"] .toast{background:linear-gradient(165deg,var(--lg-hi),rgba(255,255,255,0) 46%),rgba(38,38,42,.88)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
+<div class="ambient" id="ambient"><i></i><i></i><i></i></div><div class="ambart" id="ambArt"></div>
 <div class="shell">
   <!-- barra lateral (compu) -->
-  <aside class="side" id="side">
+  <aside class="side lg" id="side">
     <div class="brand"><div class="logo"><svg viewBox="0 0 24 24"><path d="M12 3v10.6A4 4 0 1 0 14 17V7h4V3z"/></svg></div>AutoMix MX</div>
     <label class="searchbar"><svg viewBox="0 0 24 24"><path d="M10 4a6 6 0 0 1 4.8 9.6l4.8 4.8-1.4 1.4-4.8-4.8A6 6 0 1 1 10 4zm0 2a4 4 0 1 0 0 8 4 4 0 0 0 0-8z"/></svg><input id="sideQ" type="search" placeholder="Buscar" autocomplete="off"></label>
     <button class="navi" data-page="home"><svg viewBox="0 0 24 24"><path d="M8 5.1v13.8L19 12z"/></svg>Inicio</button>
@@ -447,7 +559,7 @@ input[type=range]:disabled{opacity:.4}
 
   <div class="main">
     <!-- reproductor arriba (compu) -->
-    <div class="lcd" id="lcd">
+    <div class="lcd lg" id="lcd">
       <div class="tr">
         <button class="sm" id="lcdShuffle" title="Aleatorio"><svg viewBox="0 0 24 24"><path d="M14.8 4H20v5.2l-1.9-1.9-3.4 3.4-1.4-1.4 3.4-3.4zM4 5.4 5.4 4 20 18.6V14h0v6h-5.2l1.9-1.9-3.3-3.3 1.4-1.4 3.3 3.3L5.4 4h0zM4 18.6l5.3-5.3 1.4 1.4L5.4 20z"/></svg></button>
         <button id="lcdPrev" title="Anterior"><svg viewBox="0 0 24 24"><path d="M11 12 20 6v12zM3 12l8-6v12z"/></svg></button>
@@ -554,19 +666,21 @@ input[type=range]:disabled{opacity:.4}
 
     <!-- mini + pestañas (celular) -->
     <div class="dock">
-      <div class="mini" id="mini">
+      <div class="mini lg" id="mini">
         <div class="thumb" id="miniThumb"></div>
         <div class="info"><div class="t" id="miniTitle">—</div><div class="s" id="miniSub"></div></div>
         <button id="miniPlay" aria-label="Reproducir"></button>
         <button id="miniNext" aria-label="Siguiente"><svg viewBox="0 0 24 24"><path d="M13 12 4 18V6zm8 0-8 6V6z"/></svg></button>
         <div class="pbar"><i id="miniBar"></i></div>
       </div>
-      <nav class="tabs" id="tabs">
+      <div class="tabrow" id="tabrow">
+      <nav class="tabs lg" id="tabs"><span class="drop" id="drop"></span>
         <button class="tab" data-page="home"><svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm-2 14.5v-9l7 4.5z"/></svg>Inicio</button>
         <button class="tab" data-page="lib"><svg viewBox="0 0 24 24"><path d="M4 3h2v18H4zm4 0h2v18H8zm4.3.6 1.9-.6 5.6 17.3-1.9.6z"/></svg>Biblioteca</button>
         <button class="tab" data-page="voz"><svg viewBox="0 0 24 24"><path d="M12 14a3 3 0 0 0 3-3V5a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.9V21h2v-3.1A7 7 0 0 0 19 11zM3.3 2 2 3.3l18.7 18.7 1.3-1.3z"/></svg>Quitar voz</button>
-        <button class="tab" data-page="search"><svg viewBox="0 0 24 24"><path d="M10 3a7 7 0 0 1 5.6 11.2l5 5-1.4 1.4-5-5A7 7 0 1 1 10 3zm0 2a5 5 0 1 0 0 10 5 5 0 0 0 0-10z"/></svg>Buscar</button>
       </nav>
+        <button class="tab searchtab lg" aria-label="Buscar" data-page="search"><svg viewBox="0 0 24 24"><path d="M10 3a7 7 0 0 1 5.6 11.2l5 5-1.4 1.4-5-5A7 7 0 1 1 10 3zm0 2a5 5 0 1 0 0 10 5 5 0 0 0 0-10z"/></svg></button>
+      </div>
     </div>
   </div>
 </div>
@@ -579,6 +693,7 @@ input[type=range]:disabled{opacity:.4}
     <div class="nphead">
       <button class="npbtn" id="closeFull" aria-label="Cerrar"><svg viewBox="0 0 24 24"><path d="M7.4 8.6 12 13.2l4.6-4.6L18 10l-6 6-6-6z"/></svg></button>
       <div class="mode" id="modeSw"><button id="mVideo" class="on">Video</button><button id="mAudio">Solo audio</button></div>
+      <button class="npbtn" id="queueBtn" title="Cola y temporizador"><svg viewBox="0 0 24 24"><path d="M3 5h12v2H3zm0 4h12v2H3zm0 4h8v2H3zm14-2v6.3A3 3 0 1 0 19 20v-7h3v-2z"/></svg></button>
       <button class="npbtn" id="pipBtn" title="Video en ventana flotante"><svg viewBox="0 0 24 24"><path d="M19 7h-8v6h8zm2-4H3a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h18a2 2 0 0 0 2-2V5a2 2 0 0 0-2-2zm0 16H3V5h18z"/></svg></button>
     </div>
     <div class="stage" id="stage">
@@ -625,6 +740,7 @@ input[type=range]:disabled{opacity:.4}
   <div class="optgroup">
     <button class="opt" id="pickFiles"><svg viewBox="0 0 24 24"><path d="M6 2h8l6 6v14H4V2zm7 1.5V9h5.5z"/></svg><span>Elegir archivos<small>Música o videos, varios a la vez</small></span></button>
     <button class="opt" id="pickFolder"><svg viewBox="0 0 24 24"><path d="M10 4l2 2h8a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z"/></svg><span>Elegir una carpeta completa<small>En la compu</small></span></button>
+    <button class="opt" id="pickDrive"><svg viewBox="0 0 24 24"><path d="M7.7 3h8.6l6.2 10.8-4.3 7.2H5.8l-4.3-7.2zm1.2 2L4 13.5 6.5 18 11.4 9.5zm6.2 0h-3.6l7.4 12.8 2-3.3zM8.6 19h8.8l-2-3.5H10.6z"/></svg><span>Desde Google Drive<small>Elige una carpeta y se bajan solos, uno por uno</small></span></button>
   </div>
 </div></div>
 
@@ -661,6 +777,32 @@ input[type=range]:disabled{opacity:.4}
   <h3 id="confirmTxt">¿Eliminar?</h3>
   <div class="btnrow"><button class="btn" id="confirmNo">Cancelar</button><button class="btn primary" id="confirmYes">Eliminar</button></div>
 </div></div>
+
+<div class="sheet" id="driveSheet"><div class="box"><div class="drv" id="drv"></div></div></div>
+
+<div class="sheet" id="installSheet"><div class="box">
+  <h3>Instalar en tu iPhone</h3>
+  <div class="optgroup">
+    <div class="istep"><span class="n">1</span><span>Abre esta página en <b>Safari</b> y toca el botón <b>Compartir</b></span><svg viewBox="0 0 24 24"><path d="M12 2 7.8 6.2l1.4 1.4L11 5.8V15h2V5.8l1.8 1.8 1.4-1.4zM5 10v11h14V10h-3v2h1v7H7v-7h1v-2z"/></svg></div>
+    <div class="istep"><span class="n">2</span><span>Baja y toca <b>Agregar a pantalla de inicio</b> (si no lo ves, toca <b>Ver más</b>)</span><svg viewBox="0 0 24 24"><path d="M5 3h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zm6 4v4H7v2h4v4h2v-4h4v-2h-4V7z"/></svg></div>
+    <div class="istep"><span class="n">3</span><span>Deja prendido <b>Abrir como app web</b> y toca <b>Agregar</b></span><svg viewBox="0 0 24 24"><path d="M9 16.2 4.8 12l-1.4 1.4L9 19 21 7l-1.4-1.4z"/></svg></div>
+  </div>
+  <p class="note">Ábrela siempre desde el ícono: se ve a pantalla completa, sin la barra de Safari, y sigue sonando con el celular bloqueado. Ojo: las canciones que agregues en Safari no aparecen en la app instalada (el iPhone las guarda por separado), así que agrégalas ya desde la app.</p>
+  <div class="btnrow"><button class="btn primary" id="installDone">Entendido</button></div>
+</div></div>
+
+<div class="sheet" id="queueSheet"><div class="box">
+  <h3>Temporizador</h3>
+  <div class="sleepseg" id="sleepSeg"><button data-s="0">Apagado</button><button data-s="15">15 min</button><button data-s="30">30 min</button><button data-s="45">45 min</button><button data-s="60">1 hora</button><button data-s="end">Al terminar esta</button></div>
+  <h3>A continuación</h3>
+  <div class="optgroup" id="queueList"></div>
+</div></div>
+
+<div class="dlbar" id="dlbar" hidden>
+  <div class="top"><svg viewBox="0 0 24 24"><path d="M7.7 3h8.6l6.2 10.8-4.3 7.2H5.8l-4.3-7.2zm1.2 2L4 13.5 6.5 18 11.4 9.5zm6.2 0h-3.6l7.4 12.8 2-3.3zM8.6 19h8.8l-2-3.5H10.6z"/></svg><span class="grow" id="dlTitle">Bajando de Drive</span><button id="dlAct">Pausar</button></div>
+  <div class="bar"><i id="dlBarI"></i></div>
+  <small id="dlSub"></small>
+</div>
 
 <input type="file" id="fileIn" accept="video/*,audio/*,.mp3,.mp4,.m4a,.wav,.ogg,.webm,.aac,.flac,.mov" multiple hidden>
 <input type="file" id="dirIn" webkitdirectory multiple hidden>
@@ -743,6 +885,20 @@ const Files = (() => {
       await DB.put('blobs', file, id);
       return 'idb';
     },
+    async saveStream(id, stream, type) {
+      const dir = await root();
+      if (dir) {
+        try {
+          const fh = await dir.getFileHandle(id, {create:true});
+          if (fh.createWritable) { const w = await fh.createWritable(); await stream.pipeTo(w); return 'opfs'; }
+          await dir.removeEntry(id).catch(()=>{});
+        } catch (e) { if (stream.locked) throw e; console.warn('OPFS falló, uso IndexedDB', e); }
+      }
+      const b = await new Response(stream).blob();
+      await DB.put('blobs', new Blob([b], {type}), id);
+      return 'idb';
+    },
+    getId, removeId,
     get: t => getId(t.mediaId || t.id, t.store),
     getAudio: t => getId(t.audioId, t.audioStore),
     async remove(t, all) {
@@ -1202,10 +1358,17 @@ function showPage(p) {
   page = p; ls.set('amx.page', p);
   $$('.page').forEach(s => s.classList.toggle('on', s.id === 'p-' + p));
   $$('.tab').forEach(b => b.classList.toggle('on', b.dataset.page === p));
+  moveDrop();
   $$('.navi[data-page]').forEach(b => b.classList.toggle('on', b.dataset.page === p && (p !== 'lib' || b.dataset.f === filter)));
   if (p === 'lib') refresh(); else if (p === 'home') renderHome(); else if (p === 'search') renderSearch(); else if (p === 'voz') vzRender();
 }
-$('#tabs').addEventListener('click', e => { const b = e.target.closest('.tab'); if (!b) return;
+function moveDrop() {
+  const d = $('#drop'), b = $('#tabs .tab.on');
+  if (!b || !b.offsetWidth) { d.style.opacity = 0; return; }
+  d.style.opacity = 1; d.style.left = b.offsetLeft + 'px'; d.style.width = b.offsetWidth + 'px';
+}
+addEventListener('resize', moveDrop);
+$('#tabrow').addEventListener('click', e => { const b = e.target.closest('.tab'); if (!b) return;
   if (b.dataset.page === page) { const pg = $('#p-' + page); (page === 'lib' ? listEl : pg).scrollTo({top:0, behavior:'smooth'}); if (page === 'search') $('#q').focus(); return; }
   showPage(b.dataset.page); });
 $('#side').addEventListener('click', e => { const b = e.target.closest('.navi[data-page]'); if (!b) return;
@@ -1423,7 +1586,7 @@ for (const el of [$('#audioA'), $('#audioB')]) {
   el.addEventListener('play', e => { if (!isCur(e)) return; if (video.getAttribute('src') && !document.hidden) { syncVideo(true); video.play().catch(()=>{}); } updateUI(); });
   el.addEventListener('pause', e => { if (!isCur(e)) return; video.pause(); updateUI(); });
   el.addEventListener('seeked', e => isCur(e) && syncVideo(true));
-  el.addEventListener('ended', e => { if (isCur(e)) next(true); });
+  el.addEventListener('ended', e => { if (!isCur(e)) return; if (sleep.mode === 'end') { sleep.mode = '0'; return; } next(true); });
   el.addEventListener('loadedmetadata', e => { if (isCur(e) && current && !current.duration && isFinite(audio.duration)) { current.duration = audio.duration; saveTrack(current); } });
   el.addEventListener('timeupdate', e => {
     if (!isCur(e)) return;
@@ -1435,7 +1598,7 @@ for (const el of [$('#audioA'), $('#audioB')]) {
     if ('mediaSession' in navigator && 'setPositionState' in navigator.mediaSession && isFinite(m.duration)) {
       try { navigator.mediaSession.setPositionState({duration:m.duration, position:Math.min(m.currentTime, m.duration), playbackRate:m.playbackRate}); } catch {}
     }
-    if (autoMix && !repeat && !fade && !m.paused && m.duration && current) {
+    if (autoMix && !repeat && !fade && !m.paused && m.duration && current && sleep.mode !== 'end') {
       const end = current.effDur && current.effDur < m.duration ? current.effDur : m.duration;
       if (fadeDur > 0 && canVolume ? m.currentTime >= end - fadeDur : m.currentTime >= end - 0.25) crossfade(false);
     }
@@ -1475,6 +1638,7 @@ async function updateUI() {
   $('#modeSw').style.visibility = current.kind === 'video' ? '' : 'hidden';
   for (const id of ['#miniThumb', '#lcdThumb', '#art']) thumbOf($(id), current);
   const u = current.thumb === true ? await thumbUrl(current) : null;
+  const aa = $('#ambArt'); aa.className = 'ambart on' + (u ? '' : ' ' + gradient(current)); aa.style.backgroundImage = u ? `url("${u}")` : '';
   for (const a of [$('#amb'), $('#amb2')]) { a.className = 'amb' + (a.id === 'amb2' ? ' b' : '') + (u ? '' : ' ' + gradient(current)); a.style.backgroundImage = u ? `url("${u}")` : ''; }
 }
 
@@ -2467,10 +2631,297 @@ $('#vzSave').onclick = async () => {
     <path d="${path(30, 22, 1.3, 64)}" fill="none" stroke="url(#gv)" stroke-width="2" stroke-linecap="round" opacity=".6"/>`;
 })();
 
+/* ===================== Google Drive =====================
+   Solo lectura (drive.readonly). Se baja un archivo a la vez directo al
+   almacenamiento del navegador, así aguanta cientos de videos sin llenar la memoria.
+   ========================================================= */
+const DRIVE_CLIENT_ID = '';
+const jget = (k, d) => { try { return JSON.parse(ls.get(k, '')) ?? d; } catch { return d; } };
+const Drive = { token:null, exp:0, gisP:null, items:[], loading:false, err:'',
+  stack: jget('amx.driveStack', [{id:'root', name:'Mi unidad'}]), mode: ls.get('amx.driveMode', 'video'),
+  q: jget('amx.driveQueue', []), running:false, paused:false, needAuth:false, done:0, total:0, failed:0, cur:null, abort:null, wake:null };
+Drive.total = Drive.q.length;
+const driveCid = () => (ls.get('amx.driveClient', '') || DRIVE_CLIENT_ID).trim();
+const saveQ = () => ls.set('amx.driveQueue', JSON.stringify(Drive.q));
+const tokenOk = () => Drive.token && Date.now() < Drive.exp;
+const gisLoad = () => Drive.gisP ||= loadScript('https://accounts.google.com/gsi/client').catch(e => { Drive.gisP = null; throw e; });
+function driveAuth() {
+  return new Promise((res, rej) => {
+    if (!window.google?.accounts?.oauth2) { gisLoad().catch(()=>{}); return rej(new Error('Cargando Google… toca otra vez')); }
+    const c = google.accounts.oauth2.initTokenClient({ client_id: driveCid(), scope: 'https://www.googleapis.com/auth/drive.readonly',
+      callback: r => { if (r.error) return rej(new Error(r.error_description || r.error));
+        Drive.token = r.access_token; Drive.exp = Date.now() + ((+r.expires_in || 3600) - 90) * 1000; Drive.needAuth = false; res(); },
+      error_callback: e => rej(new Error(e?.type === 'popup_closed' ? 'Cerraste la ventana de Google' : 'Google no dejó entrar (' + (e?.type || 'error') + ')')) });
+    c.requestAccessToken({prompt: ''});
+  });
+}
+async function dapi(url, signal) {
+  const r = await fetch(url.startsWith('http') ? url : 'https://www.googleapis.com/drive/v3/' + url, {headers:{Authorization:'Bearer ' + Drive.token}, signal});
+  if (r.status === 401) { Drive.token = null; const e = new Error('Hay que dar permiso otra vez'); e.auth = true; throw e; }
+  if (!r.ok) { let m = 'Drive respondió ' + r.status; try { m = (await r.json()).error.message || m; } catch {} throw new Error(m); }
+  return r;
+}
+async function driveList(folder) {
+  const media = "(mimeType='application/vnd.google-apps.folder' or mimeType contains 'video/' or mimeType contains 'audio/')";
+  const base = folder === 'shared' ? 'sharedWithMe=true' : `'${folder.replace(/'/g, "\\'")}' in parents`;
+  const out = []; let pt = '';
+  do {
+    const p = new URLSearchParams({q:`${base} and trashed=false and ${media}`, fields:'nextPageToken,files(id,name,mimeType,size)',
+      pageSize:'1000', orderBy:'folder,name', supportsAllDrives:'true', includeItemsFromAllDrives:'true'});
+    if (pt) p.set('pageToken', pt);
+    const j = await (await dapi('files?' + p)).json();
+    out.push(...(j.files || [])); pt = j.nextPageToken;
+  } while (pt);
+  return out;
+}
+const isFolder = f => f.mimeType === 'application/vnd.google-apps.folder';
+const ICON_FOLDER = '<svg viewBox="0 0 24 24"><path d="M10 4l2 2h8a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z"/></svg>';
+const ICON_VID = '<svg viewBox="0 0 24 24"><path d="M4 5h12a2 2 0 0 1 2 2v2.5l4-3v11l-4-3V17a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2z"/></svg>';
+const ICON_NOTE = '<svg viewBox="0 0 24 24"><path d="M12 3v10.6A4 4 0 1 0 14 17V7h4V3z"/></svg>';
+const ICON_SHARED = '<svg viewBox="0 0 24 24"><path d="M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zm7 1a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM9 13c-3.3 0-7 1.6-7 4v3h14v-3c0-2.4-3.7-4-7-4zm7 0c-.5 0-1 0-1.5.1 1.5.9 2.5 2.2 2.5 3.9v3h5v-3c0-2.2-3.2-4-6-4z"/></svg>';
+
+function openDrive() { closeSheets(); openSheet('#driveSheet'); if (driveCid()) gisLoad().catch(()=>{}); drvRender(); }
+function drvRender() {
+  const el = $('#drv');
+  if (!driveCid()) return drvSetup();
+  if (!tokenOk()) {
+    el.innerHTML = `<h3>Google Drive</h3>
+      <p class="drvsum">Conecta tu cuenta y elige la carpeta donde tienes tus videos. La app solo puede <b>ver y bajar</b> tus archivos: nunca borra ni cambia nada en tu Drive.</p>
+      ${Drive.q.length ? `<p class="drvsum">Tienes <b>${Drive.q.length}</b> pendientes por bajar. Conéctate para seguir.</p>` : ''}
+      <div class="btnrow"><button class="btn primary" id="drvGo">Conectar con Google</button></div>
+      <button class="linkbtn" id="drvCfg">Cambiar ID de cliente</button>`;
+    $('#drvGo').onclick = async () => {
+      try { await driveAuth(); } catch (e) { return toast(e.message); }
+      if (Drive.q.length && !Drive.running) runDrive();
+      drvOpen();
+    };
+    $('#drvCfg').onclick = drvSetup;
+    return;
+  }
+  drvBrowse();
+}
+function drvSetup() {
+  const el = $('#drv');
+  el.innerHTML = `<h3>Conectar Google Drive</h3>
+    <p class="drvsum">Se hace <b>una sola vez</b>. Google pide que cada app tenga su propia llave (se llama "ID de cliente"). Es gratis:</p>
+    <ol class="steps">
+      <li>Entra a <b>console.cloud.google.com</b> con tu cuenta y crea un proyecto (ponle AutoMix).</li>
+      <li>Busca <b>Google Drive API</b> y toca <b>Habilitar</b>.</li>
+      <li>Ve a <b>Google Auth Platform</b>, llena el nombre de la app y tu correo, elige <b>Externo</b> y en <b>Público</b> agrégate como <b>usuario de prueba</b>.</li>
+      <li>En <b>Clientes</b> crea uno de tipo <b>Aplicación web</b>. En "Orígenes de JavaScript autorizados" pon <code>${esc(location.origin)}</code></li>
+      <li>Copia el <b>ID de cliente</b> (termina en <code>.apps.googleusercontent.com</code>) y pégalo aquí:</li>
+    </ol>
+    <label class="field">ID de cliente<input id="drvCid" placeholder="1234…apps.googleusercontent.com" autocomplete="off" autocapitalize="off" spellcheck="false" value="${esc(ls.get('amx.driveClient', ''))}"></label>
+    <div class="btnrow"><button class="btn" id="drvCancel">Cancelar</button><button class="btn primary" id="drvSave">Guardar</button></div>`;
+  $('#drvCancel').onclick = closeSheets;
+  $('#drvSave').onclick = () => {
+    const v = $('#drvCid').value.trim();
+    if (v && !/\.apps\.googleusercontent\.com$/.test(v)) return toast('Ese no parece un ID de cliente de Google');
+    ls.set('amx.driveClient', v); Drive.token = null;
+    if (v) { gisLoad().catch(()=>{}); toast('Listo, ahora conéctate'); }
+    drvRender();
+  };
+}
+async function drvOpen(i) {
+  if (i != null) Drive.stack = Drive.stack.slice(0, i + 1);
+  ls.set('amx.driveStack', JSON.stringify(Drive.stack));
+  Drive.loading = true; Drive.err = ''; Drive.items = []; drvBrowse();
+  try { Drive.items = await driveList(Drive.stack.at(-1).id); }
+  catch (e) { if (e.auth) { Drive.loading = false; return drvRender(); } Drive.err = e.message;
+    if (Drive.stack.length > 1 && /not ?found|404/i.test(e.message)) { Drive.stack = Drive.stack.slice(0, 1); return drvOpen(); } }
+  Drive.loading = false; drvBrowse();
+}
+async function drvBrowse() {
+  const el = $('#drv'), here = Drive.stack.at(-1);
+  const crumbs = Drive.stack.map((f, i) => i === Drive.stack.length - 1 ? `<b>${esc(f.name)}</b>` : `<button data-i="${i}">${esc(f.name)}</button><span>›</span>`).join('');
+  const folders = Drive.items.filter(isFolder), files = Drive.items.filter(f => !isFolder(f));
+  if (here.id === 'root') folders.unshift({id:'shared', name:'Compartidos conmigo', shared:true});
+  const have = new Set(tracks.map(t => t.driveId).concat(Drive.q.map(x => x.id)));
+  const fresh = files.filter(f => !have.has(f.id));
+  const vids = fresh.filter(f => f.mimeType.startsWith('video/'));
+  const audioOnly = Drive.mode === 'audio';
+  const need = fresh.reduce((s, f) => s + (+f.size || 0) * (audioOnly && f.mimeType.startsWith('video/') ? 0.1 : 1), 0);
+  let free = 0; try { const e = await navigator.storage.estimate(); free = Math.max(0, (e.quota || 0) - (e.usage || 0)); } catch {}
+  const rows = folders.map(f => `<button class="opt" data-fid="${esc(f.id)}" data-fname="${esc(f.name)}">${f.shared ? ICON_SHARED : ICON_FOLDER}<span>${esc(f.name)}</span></button>`).join('')
+    + files.slice(0, 400).map(f => `<div class="opt dfile">${f.mimeType.startsWith('video/') ? ICON_VID : ICON_NOTE}<span>${esc(f.name)}<small>${f.size ? fmtSize(+f.size) : ''}${have.has(f.id) ? ' · ya está en tu biblioteca' : ''}</small></span></div>`).join('')
+    + (files.length > 400 ? `<div class="opt dfile"><span><small>…y ${files.length - 400} más</small></span></div>` : '');
+  el.innerHTML = `<h3>Google Drive</h3>
+    <div class="crumbs">${crumbs}</div>
+    <div class="dlist">${Drive.loading ? '<div class="opt dfile"><span>Cargando…</span></div>' : Drive.err ? `<div class="opt dfile"><span>${esc(Drive.err)}</span></div>` : rows || '<div class="opt dfile"><span>Esta carpeta no tiene música ni videos</span></div>'}</div>
+    ${fresh.length ? `<div class="drvsum"><b>${vids.length}</b> video${vids.length === 1 ? '' : 's'} y <b>${fresh.length - vids.length}</b> canci${fresh.length - vids.length === 1 ? 'ón' : 'ones'} nuevos · ocuparán ${audioOnly && vids.length ? 'aprox. ' : ''}<b>${fmtSize(need)}</b>${free ? ` de ${fmtSize(free)} libres` : ''}</div>
+    ${vids.length ? `<div class="seg" id="drvMode"><button data-m="video" class="${audioOnly ? '' : 'on'}">Video completo</button><button data-m="audio" class="${audioOnly ? 'on' : ''}">Solo audio (pesa ~10 veces menos)</button></div>` : ''}
+    ${free && need > free ? '<p class="note">No cabe todo en tu dispositivo. Prueba con "Solo audio" o elige una carpeta más chica.</p>' : ''}` : ''}
+    <div class="btnrow"><button class="btn" id="drvClose">Cerrar</button><button class="btn primary" id="drvAdd" ${fresh.length ? '' : 'disabled'}>${fresh.length ? `Agregar ${fresh.length}` : 'Agregar'}</button></div>
+    ${Drive.q.length ? `<button class="linkbtn" id="drvCancelQ">Cancelar ${Drive.q.length} pendientes</button>` : ''}`;
+  el.querySelectorAll('.crumbs button').forEach(b => b.onclick = () => drvOpen(+b.dataset.i));
+  el.querySelectorAll('[data-fid]').forEach(b => b.onclick = () => { Drive.stack.push({id:b.dataset.fid, name:b.dataset.fname}); drvOpen(); });
+  el.querySelectorAll('#drvMode button').forEach(b => b.onclick = () => { Drive.mode = b.dataset.m; ls.set('amx.driveMode', Drive.mode); drvBrowse(); });
+  $('#drvClose').onclick = closeSheets;
+  $('#drvAdd').onclick = () => {
+    for (const f of fresh) Drive.q.push({id:f.id, name:f.name, mime:f.mimeType, size:+f.size || 0, audio: audioOnly && f.mimeType.startsWith('video/')});
+    Drive.total = Drive.done + Drive.q.length; saveQ(); closeSheets();
+    toast(`Bajando ${fresh.length} de Drive, uno por uno. Puedes seguir usando la app.`, 4000);
+    runDrive();
+  };
+  if ($('#drvCancelQ')) $('#drvCancelQ').onclick = () => { Drive.paused = true; Drive.abort?.abort(); Drive.q = []; Drive.total = Drive.done = 0; saveQ(); dlUI(); drvBrowse(); };
+}
+
+/* --- cola de descargas --- */
+let mbP = null;
+const loadMB = () => mbP ||= import(new URL('vendor/mediabunny.min.mjs', location.href).href)
+  .catch(() => import('https://cdn.jsdelivr.net/npm/mediabunny@1.65.2/dist/bundles/mediabunny.min.mjs')).catch(e => { mbP = null; throw e; });
+async function toAudioOnly(file) {
+  const MB = await loadMB();
+  const input = new MB.Input({source: new MB.BlobSource(file), formats: MB.ALL_FORMATS});
+  const output = new MB.Output({format: new MB.Mp4OutputFormat({fastStart:'in-memory'}), target: new MB.BufferTarget()});
+  const conv = await MB.Conversion.init({input, output, video:{discard:true}});
+  if (!conv.isValid) throw new Error('no se pudo sacar el audio');
+  await conv.execute();
+  return output.target.buffer;
+}
+async function driveFetchOne(it) {
+  const ac = Drive.abort = new AbortController();
+  const r = await dapi(`files/${encodeURIComponent(it.id)}?alt=media&supportsAllDrives=true`, ac.signal);
+  const size = it.size || +r.headers.get('content-length') || 0;
+  Drive.cur = {name: cleanName(it.name), got:0, size, step:''}; dlProg();
+  let got = 0, last = 0;
+  const meter = new TransformStream({ transform(ch, c) { got += ch.byteLength; const n = performance.now();
+    if (n - last > 250) { last = n; Drive.cur.got = got; dlProg(); } c.enqueue(ch); } });
+  const vid = it.mime.startsWith('video/') || (!it.mime.startsWith('audio/') && !AUDIO_RE.test(it.name));
+  const id = newId();
+  let store;
+  try { store = await Files.saveStream(id, r.body.pipeThrough(meter), it.mime); }
+  catch (e) { await Files.removeId(id, 'opfs'); await Files.removeId(id, 'idb'); throw e; }
+  let file = await Files.getId(id, store);
+  const t = {id, name:it.name, title:cleanName(it.name), size:file.size, type:it.mime, kind: vid ? 'video' : 'audio', store, added:Date.now(),
+             duration:null, thumb:false, bpm:null, key:null, effDur:null, analyzed:false, fav:false, driveId:it.id};
+  let aidTmp = null;
+  if (vid && it.audio) {
+    Drive.cur.step = 'sacando el audio…'; dlProg();
+    try {
+      const buf = await toAudioOnly(file);
+      const aid = aidTmp = newId(), name = it.name.replace(/\.[^/.]+$/, '') + '.m4a';
+      try { await makeThumb({...t, id:aid, mediaId:id, kind:'video'}); } catch {}
+      const thumb = await DB.get('thumbs', aid).catch(() => null);
+      const s2 = await Files.save(aid, new File([buf], name, {type:'audio/mp4'}));
+      await Files.removeId(id, store);
+      Object.assign(t, {id:aid, name, size:buf.byteLength, type:'audio/mp4', kind:'audio', store:s2, thumb: !!thumb, tv:2, fromVideo:true});
+      if (thumb) thumbUrls.delete(aid);
+      file = await Files.getId(aid, s2);
+    } catch (e) { console.warn('solo audio', it.name, e); if (aidTmp && t.kind === 'video') DB.del('tracks', aidTmp).catch(()=>{}); }
+  }
+  if (t.kind === 'audio') {
+    const tags = await readTags(file).catch(() => ({}));
+    if (tags.title) t.title = tags.title;
+    if (tags.artist) t.artist = tags.artist;
+    if (tags.pic) { await DB.put('thumbs', await shrinkImage(tags.pic), t.id); t.thumb = true; t.art = true; t.tv = 2; }
+  }
+  await saveTrack(t); tracks.push(t); wantAnalysis(t);
+  if (!current && tracks.length === 1) { queue = tracks.slice(); qi = 0; }
+}
+async function runDrive() {
+  if (Drive.running || !Drive.q.length) return dlUI();
+  if (!tokenOk()) { Drive.needAuth = true; return dlUI(); }
+  Drive.running = true; Drive.paused = false; Drive.needAuth = false; dlUI();
+  try { await navigator.storage?.persist?.(); } catch {}
+  try { Drive.wake = await navigator.wakeLock?.request('screen'); } catch {}
+  let n = 0;
+  while (Drive.q.length && !Drive.paused) {
+    if (!tokenOk()) { Drive.needAuth = true; break; }
+    const it = Drive.q[0];
+    if (tracks.some(t => t.driveId === it.id)) { Drive.q.shift(); saveQ(); continue; }
+    try { await driveFetchOne(it); Drive.q.shift(); Drive.done++; n++; }
+    catch (e) {
+      if (Drive.paused) break;
+      if (e.auth) { Drive.needAuth = true; break; }
+      if (e.name === 'QuotaExceededError' || /quota|space/i.test(e.message)) { toast('Ya no hay espacio en el dispositivo'); Drive.paused = true; break; }
+      console.warn('drive', it.name, e);
+      Drive.q.shift(); it.tries = (it.tries || 0) + 1;
+      if (it.tries < 3) Drive.q.push(it); else { Drive.failed++; Drive.done++; }
+    }
+    saveQ(); Drive.cur = null; dlUI();
+    if (n % 5 === 0 || !Drive.q.length) { refreshAll(); updateStorage(); }
+  }
+  Drive.running = false; Drive.cur = null;
+  try { await Drive.wake?.release(); } catch {} Drive.wake = null;
+  refreshAll(); updateStorage(); dlUI();
+  if (!Drive.q.length && Drive.total) {
+    toast(Drive.failed ? `Listo. ${Drive.failed} no se pudieron bajar.` : `¡Listo! ${Drive.done} de Drive en tu biblioteca`, 4000);
+    Drive.done = Drive.total = Drive.failed = 0; dlUI();
+  }
+}
+function dlUI() {
+  const bar = $('#dlbar'), n = Drive.q.length;
+  bar.hidden = !n;
+  if (!n) return;
+  const pos = Math.min(Drive.total, Drive.total - n + 1);
+  $('#dlTitle').textContent = Drive.needAuth ? `Drive · faltan ${n}` : Drive.running ? `Bajando de Drive · ${pos} de ${Drive.total}` : `Drive en pausa · faltan ${n}`;
+  $('#dlAct').textContent = Drive.needAuth ? 'Toca para seguir' : Drive.running ? 'Pausar' : 'Continuar';
+  if (!Drive.cur) { $('#dlBarI').style.width = Drive.total ? (Drive.total - n) / Drive.total * 100 + '%' : 0;
+    $('#dlSub').textContent = Drive.needAuth ? 'Google pide permiso otra vez cada hora' : Drive.running ? '' : 'Toca Continuar cuando quieras'; }
+}
+function dlProg() {
+  const c = Drive.cur; if (!c) return;
+  $('#dlBarI').style.width = (c.step ? 100 : c.size ? c.got / c.size * 100 : 0) + '%';
+  $('#dlSub').textContent = `${c.name} · ${c.step || fmtSize(c.got || 1) + (c.size ? ' de ' + fmtSize(c.size) : '')}`;
+}
+$('#dlAct').onclick = async () => {
+  if (Drive.running) { Drive.paused = true; Drive.abort?.abort(); toast('En pausa. Lo que ya bajó se queda.'); return; }
+  if (!driveCid()) return openDrive();
+  if (!tokenOk()) { try { await driveAuth(); } catch (e) { return toast(e.message); } }
+  runDrive();
+};
+$('#pickDrive').onclick = openDrive;
+if (Drive.q.length) { dlUI(); if (driveCid()) gisLoad().catch(()=>{}); }
+
+/* ===================== Cola + temporizador ===================== */
+const sleep = { mode:'0', until:0, timer:null };
+function setSleep(v) {
+  clearTimeout(sleep.timer); sleep.mode = v; sleep.until = 0;
+  if (/^\d+$/.test(v) && +v > 0) { sleep.until = Date.now() + v * 60000; sleep.timer = setTimeout(sleepNow, v * 60000); toast(`Se apaga en ${v} min`); }
+  else if (v === 'end') toast('Se apaga al terminar esta canción');
+  else if (v === '0') sleep.mode = '0';
+  renderQueue();
+}
+async function sleepNow() {
+  sleep.mode = '0'; sleep.until = 0; finishFade();
+  const g = FX.on && FX.master ? FX.master.gain : null;
+  if (g) { const t = FX.ctx.currentTime; g.cancelScheduledValues(t); g.setValueAtTime(g.value, t); g.linearRampToValueAtTime(0.0001, t + 8); await new Promise(r => setTimeout(r, 8200)); }
+  audio.pause();
+  if (g) { g.cancelScheduledValues(0); g.setValueAtTime(volume, FX.ctx.currentTime); }
+  renderQueue();
+}
+function renderQueue() {
+  $$('#sleepSeg button').forEach(b => b.classList.toggle('on', b.dataset.s === sleep.mode));
+  const left = sleep.until ? Math.max(1, Math.round((sleep.until - Date.now()) / 60000)) : 0;
+  const on = $('#sleepSeg button.on'); if (on && left) on.textContent = `${left} min`;
+  const list = [];
+  for (const t of upNext) list.push({t, up:true});
+  if (queue.length && !shuffle) for (let i = 1; list.length < 60 && i < queue.length; i++) { const t = queue[(qi + i) % queue.length]; if (t && !upNext.includes(t)) list.push({t, i:(qi + i) % queue.length}); }
+  const box = $('#queueList');
+  box.innerHTML = list.length ? list.map((x, n) => `<div class="qrow" data-n="${n}"><div class="thumb"></div><div class="info"><div class="t">${esc(x.t.title)}</div>${x.up ? '<small>SIGUE</small>' : `<div class="s">${esc(x.t.artist || '')}</div>`}</div><button data-rm="${n}" aria-label="Quitar"><svg viewBox="0 0 24 24"><path d="M6.4 5 12 10.6 17.6 5 19 6.4 13.4 12l5.6 5.6-1.4 1.4-5.6-5.6L6.4 19 5 17.6 10.6 12 5 6.4z"/></svg></button></div>`).join('')
+    : `<div class="opt dfile"><span>${shuffle ? 'Aleatorio prendido: la siguiente es sorpresa' : 'No hay nada en la cola'}</span></div>`;
+  box.querySelectorAll('.qrow').forEach(r => thumbOf(r.querySelector('.thumb'), list[+r.dataset.n].t));
+  box.onclick = e => {
+    const rm = e.target.closest('[data-rm]'), row = e.target.closest('.qrow'); if (!row) return;
+    const x = list[+row.dataset.n];
+    if (rm) { if (x.up) upNext.splice(upNext.indexOf(x.t), 1); else { queue.splice(x.i, 1); if (x.i < qi) qi--; } shufflePick = null; clearPre(); setTimeout(preloadNext, 300); return renderQueue(); }
+    if (x.up) upNext.splice(upNext.indexOf(x.t), 1); else qi = x.i;
+    shufflePick = null; closeSheets(); play(x.t);
+  };
+}
+$('#sleepSeg').onclick = e => { const b = e.target.closest('button'); if (b) setSleep(b.dataset.s); };
+$('#queueBtn').onclick = () => { renderQueue(); openSheet('#queueSheet'); };
+
 /* ===================== Instalación (PWA) ===================== */
 let installEvt = null;
+const standalone = matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
 addEventListener('beforeinstallprompt', e => { e.preventDefault(); installEvt = e; $('#installBtn').hidden = $('#installBtn2').hidden = false; });
-$('#installBtn').onclick = $('#installBtn2').onclick = async () => { if (!installEvt) return; installEvt.prompt(); await installEvt.userChoice; installEvt = null; $('#installBtn').hidden = $('#installBtn2').hidden = true; };
+$('#installBtn').onclick = $('#installBtn2').onclick = async () => {
+  if (!installEvt) return openSheet('#installSheet');
+  installEvt.prompt(); await installEvt.userChoice; installEvt = null; $('#installBtn').hidden = $('#installBtn2').hidden = true; };
+$('#installDone').onclick = closeSheets;
+if (isIOS && !standalone && !window.claude) $('#installBtn').hidden = false;
 addEventListener('appinstalled', () => toast('¡App instalada!'));
 if ('serviceWorker' in navigator && location.protocol !== 'file:' && !window.claude) navigator.serviceWorker.register('sw.js').catch(()=>{});
 
@@ -2501,11 +2952,8 @@ async function migrateOld() {
   queue = tracks.slice();
   tracks.forEach(wantAnalysis);
   migrateOld();
-  const standalone = matchMedia('(display-mode: standalone)').matches || navigator.standalone;
-  if (isIOS && !standalone && !ls.get('amx.iosTip', '') && !window.claude) {
-    ls.set('amx.iosTip', 1);
-    toast('Para instalar: toca Compartir y luego "Agregar a inicio"', 6000);
-  }
+  if (isIOS && !standalone && !ls.get('amx.iosTip', '') && !window.claude) { ls.set('amx.iosTip', 1); setTimeout(() => openSheet('#installSheet'), 1200); }
+  requestAnimationFrame(moveDrop);
 })();
 }
 </script>

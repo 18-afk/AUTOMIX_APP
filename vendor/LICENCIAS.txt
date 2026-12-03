@@ -7,3 +7,5 @@ Software de terceros incluido en vendor/:
 - Modelo HTDemucs v4 (htdemucs.onnx): derivado de los pesos de Meta (Demucs), solo para uso personal y de investigación.
   No viene en esta carpeta: la app lo descarga de npm (paquete "demucs@1.0.0") la primera vez que usas el modo IA.
 - lamejs 1.2.1 (lame.min.js) — codificador MP3 basado en LAME, licencia LGPL. https://github.com/zhuker/lamejs
+- Mediabunny 1.65.2 (mediabunny.min.mjs) — para sacar el audio de los videos de Drive sin perder calidad. Copyright (c) Vanilagy. Licencia MPL-2.0.
+  https://github.com/Vanilagy/mediabunny
