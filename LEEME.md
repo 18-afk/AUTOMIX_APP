@@ -1,3 +1,13 @@
+# AutoMix MX 3.1: Configuración, letras, modo fiesta y más fluida
+
+- **Más fluida:** el efecto de vidrio ahora solo hace el desenfoque real en lo que flota (barra de abajo, mini reproductor, menús). Los fondos ya no se mueven en cada cuadro y el análisis de BPM corre solo cuando el celular está desocupado. En Configuración puedes elegir el efecto **Ligero** (lo más fluido), **Normal** o **Máximo**.
+- **Configuración** (engrane en Inicio): Audio (Auto Mix, fundido, volumen parejo, ecualizador), Google Drive (cuenta, carpeta, video o solo audio, solo con WiFi), Almacenamiento (cuánto ocupa y botones para borrar), Apariencia (tema, color, efecto glass), Respaldo (exportar/importar), Acerca de (versión y buscar actualizaciones).
+- **Volumen parejo:** cada canción se mide al analizarla y se ajusta para que todas suenen al mismo nivel (en compu y Android; en iPhone Apple no deja).
+- **Letras:** botón de globito en el reproductor. Las busca gratis en lrclib.net y, si vienen con tiempos, se van resaltando con la canción (tocas una línea y salta ahí). Si no la encuentra, la pegas o cargas un archivo .lrc.
+- **Estadísticas:** tiempo escuchado, lo más escuchado y tus artistas. También sale "Lo más escuchado" en Inicio.
+- **Modo fiesta:** botón en el reproductor. Pantalla completa con portada gigante que late al BPM, visualizador, reloj y botón Mixear grande.
+- **Pantalla bloqueada del iPhone:** ahora muestra anterior/siguiente (antes salían los de 10 segundos) y el estado de pausa correcto.
+
 # AutoMix MX: Google Drive, liquid glass y app en tu iPhone
 
 ## Lo nuevo
