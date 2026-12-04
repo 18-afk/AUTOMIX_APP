@@ -1,3 +1,10 @@
+# AutoMix MX 3.2: playlists y selección múltiple
+
+- **Playlists:** en Biblioteca toca **+ Playlist** para crear una. Cada playlist sale como chip junto a Todo/Canciones/Videos, en la barra lateral (compu) y en Inicio ("Tus playlists"). Adentro: Reproducir, Aleatorio, Renombrar y Borrar (borrar la playlist no borra tus canciones).
+- **Seleccionar varios:** toca **Seleccionar** (o mantén presionado un video/canción). Marca los que quieras, o **Todos**, y luego **+ Playlist**, **Reproducir**, **Eliminar**, o **Quitar** (dentro de una playlist).
+- También en el menú ⋯ de cada canción: **Agregar a playlist** y **Quitar de esta playlist**.
+- El respaldo (Configuración) ahora también guarda tus playlists.
+
 # AutoMix MX 3.1: Configuración, letras, modo fiesta y más fluida
 
 - **Más fluida:** el efecto de vidrio ahora solo hace el desenfoque real en lo que flota (barra de abajo, mini reproductor, menús). Los fondos ya no se mueven en cada cuadro y el análisis de BPM corre solo cuando el celular está desocupado. En Configuración puedes elegir el efecto **Ligero** (lo más fluido), **Normal** o **Máximo**.
