@@ -891,6 +891,7 @@ body.selmode .listwrap{padding-bottom:calc(140px + var(--safe-b))}
   <h3 id="itemTitle">—</h3>
   <div class="optgroup">
     <button class="opt" id="itemFav"><svg viewBox="0 0 24 24"><path d="m12 17.3-6.2 3.7 1.6-7L2 9.2l7.1-.6L12 2l2.8 6.6 7.2.6-5.4 4.8 1.6 7z"/></svg><span id="itemFavTxt">Agregar a favoritas</span></button>
+    <button class="opt" id="itemEdit"><svg viewBox="0 0 24 24"><path d="M3 17.3V21h3.7L17.8 9.9l-3.7-3.7zM20.7 7a1 1 0 0 0 0-1.4l-2.3-2.3a1 1 0 0 0-1.4 0l-1.8 1.8 3.7 3.7z"/></svg><span>Editar nombre</span></button>
     <button class="opt" id="itemNext"><svg viewBox="0 0 24 24"><path d="M3 6h12v2H3zm0 5h12v2H3zm0 5h8v2H3zm14-2v-3h2v3h3v2h-3v3h-2v-3h-3v-2z"/></svg><span>Reproducir después</span></button>
     <button class="opt" id="itemPl"><svg viewBox="0 0 24 24"><path d="M3 6h12v2H3zm0 5h12v2H3zm0 5h8v2H3zm14-6v5.3A3 3 0 1 0 19 18v-6h3v-2z"/></svg><span>Agregar a playlist</span></button>
     <button class="opt" id="itemPlRm"><svg viewBox="0 0 24 24"><path d="M3 6h12v2H3zm0 5h12v2H3zm0 5h8v2H3zm11 0h8v2h-8z"/></svg><span>Quitar de esta playlist</span></button>
@@ -974,7 +975,8 @@ body.selmode .listwrap{padding-bottom:calc(140px + var(--safe-b))}
 </section>
 <div class="sheet" id="nameSheet"><div class="box">
   <h3 id="nameTitle">Nueva playlist</h3>
-  <label class="field"><input class="big" id="nameIn" maxlength="60" autocomplete="off"></label>
+  <label class="field"><span id="nameLbl" hidden>Nombre</span><input class="big" id="nameIn" maxlength="120" autocomplete="off"></label>
+  <label class="field" id="name2Wrap" hidden>Artista<input id="name2In" maxlength="120" autocomplete="off" placeholder="Opcional"></label>
   <div class="btnrow"><button class="btn" id="nameNo">Cancelar</button><button class="btn primary" id="nameOk">Guardar</button></div>
 </div></div>
 
@@ -1277,7 +1279,7 @@ async function thumbUrl(t) {
   return u;
 }
 function paintThumb(el, t) {
-  el.dataset.id = t.id; el.dataset.v = String(t.thumb) + (t.tv||1); el.style.backgroundImage = '';
+  el.dataset.id = t.id; el.dataset.v = thumbV(t); el.style.backgroundImage = '';
   el.className = el.className.replace(/\b(gen|g\d)\b/g, '').trim();
   if (!el.classList.contains('thumb')) el.classList.add('thumb');
   if (t.thumb !== true) {
@@ -1289,7 +1291,8 @@ function paintThumb(el, t) {
   }
   if (t.inst) el.insertAdjacentHTML('beforeend', '<span class="instb">INST</span>');
 }
-function thumbOf(el, t) { if (el.dataset.id !== t.id || el.dataset.v !== String(t.thumb) + (t.tv||1)) paintThumb(el, t); }
+const thumbV = t => String(t.thumb) + (t.tv||1) + (t.thumb === true ? '' : '|' + t.title + '|' + (t.bpm || ''));
+function thumbOf(el, t) { if (el.dataset.id !== t.id || el.dataset.v !== thumbV(t)) paintThumb(el, t); }
 function repaintTrack(t) {
   renderRows(true);
   $$(`.tile[data-id="${t.id}"] .thumb`).forEach(el => thumbOf(el, t));
@@ -1306,7 +1309,7 @@ async function runAnalysis() {
   while (anQueue.length) {
     const t = anQueue.shift();
     if (!tracks.includes(t)) continue;
-    if (VZ.busy) { anQueue.unshift(t); await new Promise(r => setTimeout(r, 3000)); continue; }
+    if (VZ.busy || (isIOS && Drive.running)) { anQueue.unshift(t); await new Promise(r => setTimeout(r, 3000)); continue; }
     try { await analyzeTrack(t); } catch (e) { console.warn('análisis', t.name, e); }
     t.analyzed = true; t.av = 3; t._a = false; await saveTrack(t);
     if (t === current) applyNorm(audio, t);
@@ -1533,10 +1536,24 @@ function renderSearch() {
   const q = query.toLowerCase().trim();
   $('#cats').innerHTML = q || catSel ? '' : `<div class="sech"><h2>Explorar</h2></div><div class="cats">${CATS.map((c, i) => `<button class="cat ${c.g}" data-c="${i}">${c.n}<small>${c.s} · ${tracks.filter(c.f).length}</small>${c.i}</button>`).join('')}</div>`;
   if (!q && !catSel) { $('#results').innerHTML = ''; return; }
-  searchList = tracks.filter(t => catSel ? catSel.f(t) : (t.title.toLowerCase().includes(q) || (t.artist||'').toLowerCase().includes(q) || (t.key||'').toLowerCase() === q || String(t.bpm||'').startsWith(q))).slice(0, 300);
-  $('#results').innerHTML = `<div class="sech" style="padding:0 6px"><h2>${catSel ? esc(catSel.n) : 'Resultados'}</h2>${catSel ? '<button class="link" data-back="1">Volver</button>' : ''}</div>` +
-    (searchList.length ? searchList.map(t => `<div class="row${current?.id === t.id ? ' playing' : ''}" data-id="${esc(t.id)}" style="position:relative;height:66px"><div class="thumb"></div><div class="info"><div class="t">${esc(t.title)}</div><div class="s">${subLine(t)}</div></div><button class="more" aria-label="Opciones">${ICON.dots}</button></div>`).join('') : '<p style="padding:0 6px;color:var(--ink2)">Nada por aquí.</p>');
-  $$('#results .row').forEach(r => { const t = tracks.find(x => x.id === r.dataset.id); thumbOf(r.querySelector('.thumb'), t); });
+  searchList = tracks.filter(t => catSel ? catSel.f(t) : (t.title.toLowerCase().includes(q) || (t.artist||'').toLowerCase().includes(q) || (t.key||'').toLowerCase() === q || String(t.bpm||'').startsWith(q))).sort((a, b) => a.added - b.added);
+  const n = searchList.length;
+  $('#results').innerHTML = `<div class="sech" style="padding:0 6px"><h2>${catSel ? esc(catSel.n) : 'Resultados'}${n > 1 ? ` <small style="font-weight:500;color:var(--ink2);font-size:14px">${n}</small>` : ''}</h2>${catSel ? '<button class="link" data-back="1">Volver</button>' : ''}</div>` +
+    (n ? '<div id="resRows"></div><div id="resMore" style="height:1px"></div>' : '<p style="padding:0 6px;color:var(--ink2)">Nada por aquí.</p>');
+  searchShown = 0; if (n) moreResults();
+}
+// Los resultados se pintan de 60 en 60 mientras bajas: con 1000 videos no se traba.
+let searchShown = 0, resIO = null;
+function moreResults() {
+  const box = $('#resRows'); if (!box) return;
+  const part = searchList.slice(searchShown, searchShown + 60); searchShown += part.length;
+  box.insertAdjacentHTML('beforeend', part.map(t => `<div class="row${current?.id === t.id ? ' playing' : ''}" data-id="${esc(t.id)}" style="position:relative;height:66px"><div class="thumb"></div><div class="info"><div class="t">${esc(t.title)}</div><div class="s">${subLine(t)}</div></div><button class="more" aria-label="Opciones">${ICON.dots}</button></div>`).join(''));
+  const rows = box.children; for (let i = rows.length - part.length; i < rows.length; i++) thumbOf(rows[i].querySelector('.thumb'), part[i - (rows.length - part.length)]);
+  resIO?.disconnect();
+  if (searchShown < searchList.length && 'IntersectionObserver' in window) {
+    resIO = new IntersectionObserver(es => { if (es.some(e => e.isIntersecting)) moreResults(); }, {rootMargin:'600px'});
+    resIO.observe($('#resMore'));
+  }
 }
 $('#cats').addEventListener('click', e => { const c = e.target.closest('.cat'); if (!c) return; catSel = CATS[c.dataset.c]; renderSearch(); });
 $('#results').addEventListener('click', e => {
@@ -1890,6 +1907,13 @@ function openItem(t) { if (!t) return; itemT = t; $('#itemTitle').textContent = 
 async function toggleFav(t) { t.fav = !t.fav; await saveTrack(t); refreshAll(); updateUI(); toast(t.fav ? 'Agregada a favoritas' : 'Quitada de favoritas'); }
 $('#itemFav').onclick = () => { closeSheets(); toggleFav(itemT); };
 $('#itemPl').onclick = () => pickPlaylist([itemT]);
+$('#itemEdit').onclick = async () => {
+  const t = itemT; if (!t) return;
+  const r = await askName('Editar nombre', t.title, t.artist || ''); if (!r) return;
+  if (r[0] === t.title && r[1] === (t.artist || '')) return;
+  t.title = r[0]; if (r[1]) t.artist = r[1]; else delete t.artist; t.renamed = true;
+  await saveTrack(t); refreshAll(); updateUI(); toast('Nombre actualizado');
+};
 $('#itemSel').onclick = () => { closeSheets(); enterSelect(itemT); };
 $('#itemPlRm').onclick = () => { closeSheets(); const p = plById(filter.slice(3)); if (!p) return; p.ids = p.ids.filter(i => i !== itemT.id); savePl(); refresh(); toast(`Quitada de "${p.name}"`); };
 $('#favBtn').onclick = () => current && toggleFav(current);
@@ -3031,19 +3055,26 @@ async function driveFetchOne(it) {
   await saveTrack(t); tracks.push(t); wantAnalysis(t);
   if (!current && tracks.length === 1) { queue = tracks.slice(); qi = 0; }
 }
+// Antes de cada descarga revisa que quepa (deja 300 MB libres para que el iPhone no borre nada).
+async function noRoomFor(it) {
+  try { const e = await navigator.storage?.estimate?.(); if (!e?.quota) return false;
+    const need = (it.size || 50e6) * (it.audio ? 1.15 : 1.05) + 300e6;
+    return e.quota - (e.usage || 0) < need; } catch { return false; }
+}
 async function runDrive() {
   if (Drive.running || !Drive.q.length) return dlUI();
   if (!tokenOk()) { Drive.needAuth = true; return dlUI(); }
   Drive.running = true; Drive.paused = false; Drive.needAuth = false; dlUI();
   try { await navigator.storage?.persist?.(); } catch {}
   try { Drive.wake = await navigator.wakeLock?.request('screen'); } catch {}
-  let n = 0;
+  let n = 0; const have = new Set(tracks.map(t => t.driveId).filter(Boolean));
   while (Drive.q.length && !Drive.paused) {
     if (!tokenOk()) { Drive.needAuth = true; break; }
     if (onCellular()) { Drive.waitWifi = true; toast('Esperando WiFi para seguir bajando'); break; }
     const it = Drive.q[0];
-    if (tracks.some(t => t.driveId === it.id)) { Drive.q.shift(); saveQ(); continue; }
-    try { await driveFetchOne(it); Drive.q.shift(); Drive.done++; n++; }
+    if (have.has(it.id)) { Drive.q.shift(); saveQ(); continue; }
+    if (await noRoomFor(it)) { Drive.paused = true; toast('Ya casi no hay espacio. Pausé las descargas: borra algo o usa "Solo audio".', 6000); break; }
+    try { await driveFetchOne(it); Drive.q.shift(); Drive.done++; n++; have.add(it.id); }
     catch (e) {
       if (Drive.paused) break;
       if (e.auth) { Drive.needAuth = true; break; }
@@ -3430,13 +3461,14 @@ const savePl = () => { ls.set('amx.playlists', JSON.stringify(playlists)); rende
 const plById = id => playlists.find(p => p.id === id);
 const plTracks = p => { const by = new Map(tracks.map(t => [t.id, t])); return p.ids.map(id => by.get(id)).filter(Boolean); };
 function plPrune(ids) { const s = new Set(ids); let ch = false; for (const p of playlists) { const n = p.ids.filter(i => !s.has(i)); if (n.length !== p.ids.length) { p.ids = n; ch = true; } } if (ch) savePl(); }
-function askName(title, value = '') {
+function askName(title, value = '', second) {
   return new Promise(res => {
-    $('#nameTitle').textContent = title; const inp = $('#nameIn'); inp.value = value;
-    const done = v => { $('#nameOk').onclick = $('#nameNo').onclick = inp.onkeydown = null; closeSheets(); res(v); };
-    $('#nameOk').onclick = () => { const v = inp.value.trim(); if (!v) return inp.focus(); done(v); };
+    $('#nameTitle').textContent = title; const inp = $('#nameIn'), inp2 = $('#name2In'), two = second !== undefined; inp.value = value;
+    $('#name2Wrap').hidden = $('#nameLbl').hidden = !two; inp2.value = two ? second : '';
+    const done = v => { $('#nameOk').onclick = $('#nameNo').onclick = inp.onkeydown = inp2.onkeydown = null; closeSheets(); res(v); };
+    $('#nameOk').onclick = () => { const v = inp.value.trim(); if (!v) return inp.focus(); done(two ? [v, inp2.value.trim()] : v); };
     $('#nameNo').onclick = () => done(null);
-    inp.onkeydown = e => { if (e.key === 'Enter') $('#nameOk').click(); };
+    inp.onkeydown = inp2.onkeydown = e => { if (e.key === 'Enter') $('#nameOk').click(); };
     closeSheets(); openSheet('#nameSheet'); setTimeout(() => inp.focus(), 250);
   });
 }
