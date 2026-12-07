@@ -641,7 +641,25 @@ body.selmode .dock,body.selmode .dlbar{display:none}
 .selhead{display:flex;align-items:center;gap:10px;font-weight:600;font-size:15px}
 .selhead span{flex:1}
 .selhead button{color:var(--accent);font-weight:600;font-size:15px;padding:4px 6px}
-.selacts{display:flex;gap:6px}
+.selacts{display:flex;gap:6px;flex-wrap:wrap}
+.selacts button{flex:1 1 22%}
+.sortsel{appearance:none;-webkit-appearance:none;background:var(--fill);color:var(--ink);border:0;border-radius:999px;padding:5px 12px;font:inherit;font-size:13px;font-weight:600}
+.chip.tagc::before{content:'#';opacity:.55;margin-right:1px}
+.tagpick{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 14px}
+.tagpick button{padding:8px 14px;border-radius:999px;background:var(--fill);font-size:14px;font-weight:500}
+.tagpick button.on{background:var(--accent);color:#fff}
+.tagpick button.sug{opacity:.6}
+.tagadd{display:flex;gap:8px;margin-bottom:14px}.tagadd input{flex:1;height:44px;border-radius:12px;border:1px solid var(--sep);background:var(--bg3);padding:0 12px;font-size:16px;color:var(--ink)}
+.tagadd button{padding:0 16px;border-radius:12px;background:var(--accent);color:#fff;font-weight:600}
+.spbox{max-height:62vh;overflow-y:auto;margin:0 -4px;padding:0 4px}
+.spbox h4{margin:14px 2px 6px;font-size:13px;text-transform:uppercase;letter-spacing:.04em;color:var(--ink2);font-weight:600}
+.sprow{display:flex;align-items:center;gap:10px;padding:9px 12px;border-bottom:.5px solid var(--sep)}
+.sprow:last-child{border-bottom:0}.sprow span{flex:1;min-width:0;font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sprow small{display:block;color:var(--ink2);font-size:12px;white-space:normal}.sprow b{font-size:12px;color:#34c759;font-weight:600}
+.sprow button{flex:none;padding:6px 11px;border-radius:999px;background:var(--fill);font-size:13px;font-weight:600}
+.sprow button.danger{color:#ff3b30}
+.spcard{display:flex;align-items:center;gap:12px;margin:0 var(--gut) 18px;padding:14px 16px;border-radius:18px;background:var(--lg-bg, var(--bg3));text-align:left;width:calc(100% - 2*var(--gut))}
+.spcard svg{width:28px;height:28px;fill:#34c759;flex:none}.spcard span{flex:1;font-size:15px}.spcard small{display:block;color:var(--ink2);font-size:13px}
 .selacts button{flex:1;padding:10px 4px;border-radius:14px;background:var(--fill);font-weight:600;font-size:13px;white-space:nowrap}
 .selacts button:disabled{opacity:.4}
 .selacts .danger{color:#ff3b30}
@@ -730,7 +748,7 @@ body.selmode .listwrap{padding-bottom:calc(140px + var(--safe-b))}
             <button class="chip" data-f="recent">Recientes</button>
             <button class="chip" data-f="inst">Instrumentales</button>
           </div>
-          <div class="meta"><span><span id="count">0 tracks</span><span id="storage"></span></span><div class="metar"><button class="textbtn" id="selBtn">Seleccionar</button><div class="viewsw"><button id="vGrid" title="Portadas"><svg viewBox="0 0 24 24"><path d="M3 3h8v8H3zm10 0h8v8h-8zM3 13h8v8H3zm10 0h8v8h-8z"/></svg></button><button id="vList" title="Lista"><svg viewBox="0 0 24 24"><path d="M3 5h18v2H3zm0 6h18v2H3zm0 6h18v2H3z"/></svg></button></div></div></div>
+          <div class="meta"><span><span id="count">0 tracks</span><span id="storage"></span></span><div class="metar"><select class="sortsel" id="sortSel" aria-label="Ordenar"><option value="added">Antiguos</option><option value="new">Nuevos</option><option value="az">A-Z</option><option value="artist">Artista</option><option value="bpm">BPM</option><option value="plays">Top</option></select><button class="textbtn" id="selBtn">Seleccionar</button><div class="viewsw"><button id="vGrid" title="Portadas"><svg viewBox="0 0 24 24"><path d="M3 3h8v8H3zm10 0h8v8h-8zM3 13h8v8H3zm10 0h8v8h-8z"/></svg></button><button id="vList" title="Lista"><svg viewBox="0 0 24 24"><path d="M3 5h18v2H3zm0 6h18v2H3zm0 6h18v2H3z"/></svg></button></div></div></div>
           <div class="plbar" id="plbar" hidden><b id="plName"></b><button id="plPlay">▶ Reproducir</button><button id="plShuffle">Aleatorio</button><button id="plRename">Renombrar</button><button id="plDel">Borrar</button></div>
           <div class="progress" id="prog"><i></i></div>
         </div>
@@ -892,6 +910,8 @@ body.selmode .listwrap{padding-bottom:calc(140px + var(--safe-b))}
   <div class="optgroup">
     <button class="opt" id="itemFav"><svg viewBox="0 0 24 24"><path d="m12 17.3-6.2 3.7 1.6-7L2 9.2l7.1-.6L12 2l2.8 6.6 7.2.6-5.4 4.8 1.6 7z"/></svg><span id="itemFavTxt">Agregar a favoritas</span></button>
     <button class="opt" id="itemEdit"><svg viewBox="0 0 24 24"><path d="M3 17.3V21h3.7L17.8 9.9l-3.7-3.7zM20.7 7a1 1 0 0 0 0-1.4l-2.3-2.3a1 1 0 0 0-1.4 0l-1.8 1.8 3.7 3.7z"/></svg><span>Editar nombre</span></button>
+    <button class="opt" id="itemTag"><svg viewBox="0 0 24 24"><path d="M10 3 8.6 9H4v2h4.2l-.9 4H3v2h3.8L5.6 21h2l1.2-4h4l-1.2 4h2l1.2-4H19v-2h-3.8l.9-4H21V9h-4.4L18 3h-2l-1.4 6h-4L12 3zm-.8 8h4l-.9 4h-4z"/></svg><span>Etiquetas</span></button>
+    <button class="opt" id="itemAud"><svg viewBox="0 0 24 24"><path d="M12 3v10.6A4 4 0 1 0 14 17V7h4V3z"/></svg><span>Pasar a solo audio<small>Ocupa como 10 veces menos</small></span></button>
     <button class="opt" id="itemNext"><svg viewBox="0 0 24 24"><path d="M3 6h12v2H3zm0 5h12v2H3zm0 5h8v2H3zm14-2v-3h2v3h3v2h-3v3h-2v-3h-3v-2z"/></svg><span>Reproducir después</span></button>
     <button class="opt" id="itemPl"><svg viewBox="0 0 24 24"><path d="M3 6h12v2H3zm0 5h12v2H3zm0 5h8v2H3zm14-6v5.3A3 3 0 1 0 19 18v-6h3v-2z"/></svg><span>Agregar a playlist</span></button>
     <button class="opt" id="itemPlRm"><svg viewBox="0 0 24 24"><path d="M3 6h12v2H3zm0 5h12v2H3zm0 5h8v2H3zm11 0h8v2h-8z"/></svg><span>Quitar de esta playlist</span></button>
@@ -973,6 +993,19 @@ body.selmode .listwrap{padding-bottom:calc(140px + var(--safe-b))}
     <div class="pnext" id="pNext"></div>
   </div>
 </section>
+<div class="sheet" id="tagSheet"><div class="box">
+  <h3>Etiquetas</h3><p class="drvsum" id="tagSub" style="margin:-6px 0 10px"></p>
+  <div class="tagpick" id="tagPick"></div>
+  <div class="tagadd"><input id="tagIn" maxlength="30" placeholder="Nueva etiqueta (ej. Boda)" autocomplete="off"><button id="tagAddBtn">Agregar</button></div>
+  <div class="btnrow"><button class="btn primary" id="tagDone">Listo</button></div>
+</div></div>
+
+<div class="sheet" id="spaceSheet"><div class="box">
+  <h3>Liberar espacio</h3><p class="drvsum" id="spSub" style="margin:-6px 0 6px"></p>
+  <div class="spbox" id="spBox"></div>
+  <div class="btnrow"><button class="btn" id="spClose">Cerrar</button></div>
+</div></div>
+
 <div class="sheet" id="nameSheet"><div class="box">
   <h3 id="nameTitle">Nueva playlist</h3>
   <label class="field"><span id="nameLbl" hidden>Nombre</span><input class="big" id="nameIn" maxlength="120" autocomplete="off"></label>
@@ -987,7 +1020,7 @@ body.selmode .listwrap{padding-bottom:calc(140px + var(--safe-b))}
 
 <div class="selbar lg" id="selbar">
   <div class="selhead"><span id="selCount">Toca para elegir</span><button id="selAll">Todos</button><button id="selDone">Listo</button></div>
-  <div class="selacts"><button id="selPlay">▶ Reproducir</button><button id="selPl">+ Playlist</button><button id="selRm">Quitar</button><button id="selDel" class="danger">Eliminar</button></div>
+  <div class="selacts"><button id="selPlay">▶ Reproducir</button><button id="selPl">+ Playlist</button><button id="selRm">Quitar</button><button id="selTag"># Etiquetar</button><button id="selTidy">Limpiar nombres</button><button id="selAud">Solo audio</button><button id="selDel" class="danger">Eliminar</button></div>
 </div>
 <input type="file" id="bkIn" accept=".json,application/json" hidden>
 <input type="file" id="lyrFile" accept=".lrc,.txt,text/plain" hidden>
@@ -1223,6 +1256,7 @@ async function importFiles(list) {
         if (tags.title) t.title = tags.title;
         if (tags.artist) t.artist = tags.artist;
         if (tags.pic) { await DB.put('thumbs', await shrinkImage(tags.pic), id); t.thumb = true; t.art = true; t.tv = 2; }
+        if (autoTidy()) applyTidy(t);
         await saveTrack(t); tracks.push(t); added++; wantAnalysis(t);
       } catch (e) {
         console.error(e);
@@ -1394,11 +1428,23 @@ function layout() {
   const cw = (W - gap * (cols - 1)) / cols;
   return {cols, cw, rh:Math.round(cw - 12 + 12 + 50), gap};
 }
-const matches = (t, f) => f === 'all' || f === 'recent' || (f === 'fav' ? t.fav : f === 'inst' ? t.inst : t.kind === f);
+const coll = new Intl.Collator('es', {numeric:true, sensitivity:'base'});
+let sortMode = ls.get('amx.sort', 'added');
+const SORTS = {
+  added: (a, b) => a.added - b.added, new: (a, b) => b.added - a.added,
+  az: (a, b) => coll.compare(a.title, b.title),
+  artist: (a, b) => (!a.artist - !b.artist) || coll.compare(a.artist || '', b.artist || '') || coll.compare(a.title, b.title),
+  bpm: (a, b) => (a.bpm || 999) - (b.bpm || 999) || coll.compare(a.title, b.title),
+  plays: (a, b) => (b.plays || 0) - (a.plays || 0) || (b.secs || 0) - (a.secs || 0) || a.added - b.added,
+};
+const sortView = v => v.sort(SORTS[sortMode] || SORTS.added);
+$('#sortSel').value = sortMode;
+$('#sortSel').onchange = e => { sortMode = e.target.value; ls.set('amx.sort', sortMode); listEl.scrollTop = 0; refresh(); };
+const matches = (t, f) => f.startsWith('tag:') ? !!t.tags?.includes(f.slice(4)) : f === 'all' || f === 'recent' || (f === 'fav' ? t.fav : f === 'inst' ? t.inst : t.kind === f);
 function refresh() {
   if (filter.startsWith('pl:')) { const p = playlists.find(x => x.id === filter.slice(3)); const by = new Map(tracks.map(t => [t.id, t])); view = p ? p.ids.map(id => by.get(id)).filter(Boolean) : []; }
   else { view = tracks.filter(t => matches(t, filter));
-    if (filter === 'recent') view.sort((a,b)=>b.added-a.added).splice(50); else view.sort((a,b)=>a.added-b.added); }
+    if (filter === 'recent') view.sort((a,b)=>b.added-a.added).splice(50); else sortView(view); }
   const L = layout(); spacer.style.height = Math.ceil(view.length / L.cols) * L.rh + 'px';
   $('#empty').hidden = tracks.length > 0;
   $('#count').textContent = `${view.length} ${view.length === 1 ? 'elemento' : 'elementos'}`;
@@ -1482,6 +1528,8 @@ function renderHome() {
     inst: byAdded.filter(t => t.inst).slice(0, 24),
     top: tracks.filter(t => (t.plays || 0) > 1).sort((a, b) => b.plays - a.plays).slice(0, 24),
   };
+  const topTags = tagCounts().slice(0, 6).map(([g]) => g);
+  for (const g of topTags) homeLists['tag:' + g] = byAdded.filter(t => t.tags?.includes(g)).slice(0, 24);
   const heroPics = (recentPlayed.length ? recentPlayed : byAdded).slice(0, 3);
   const sec = (key, title, wide) => homeLists[key].length ? `<div class="sec"><div class="sech"><h2>${title}</h2>${railNav}</div><div class="rail" data-list="${key}">${homeLists[key].map(t => tileHTML(t, wide)).join('')}</div></div>` : '';
   el.innerHTML = `
@@ -1490,7 +1538,9 @@ function renderHome() {
       <div class="txt"><small>${tracks.length} ${tracks.length === 1 ? 'track' : 'tracks'} en tu biblioteca</small><h3>Mezcla automática</h3>
         <p>Toda tu música en aleatorio, una tras otra con fundido, sin silencios entre canciones.</p>
         <div class="btns"><button class="pillbtn" data-act="mixall">${ICON.play}Reproducir</button><button class="pillbtn ghost" data-act="voz">Quitar voz</button></div></div></div>
+    ${spaceCardHTML()}
     ${plHomeHTML()}
+    ${topTags.map(g => sec('tag:' + g, '#' + esc(g))).join('')}
     ${sec('played', 'Escuchado recientemente')}
     ${sec('top', 'Lo más escuchado')}
     ${sec('recent', 'Agregado recientemente')}
@@ -1509,6 +1559,7 @@ $('#home').addEventListener('click', e => {
   if (a) { const act = a.dataset.act;
     if (act === 'add') return openSheet('#addSheet');
     if (act === 'voz') return showPage('voz');
+    if (act === 'space') return openSpace();
     if (act === 'mixall') { if (!shuffle) $('#shuffleBtn').click(); if (!autoMix) setAutoMix(true); queue = tracks.slice(); qi = Math.floor(Math.random() * queue.length); shufflePick = null; return play(queue[qi]); }
   }
   const nb = e.target.closest('.nav button');
@@ -1536,7 +1587,7 @@ function renderSearch() {
   const q = query.toLowerCase().trim();
   $('#cats').innerHTML = q || catSel ? '' : `<div class="sech"><h2>Explorar</h2></div><div class="cats">${CATS.map((c, i) => `<button class="cat ${c.g}" data-c="${i}">${c.n}<small>${c.s} · ${tracks.filter(c.f).length}</small>${c.i}</button>`).join('')}</div>`;
   if (!q && !catSel) { $('#results').innerHTML = ''; return; }
-  searchList = tracks.filter(t => catSel ? catSel.f(t) : (t.title.toLowerCase().includes(q) || (t.artist||'').toLowerCase().includes(q) || (t.key||'').toLowerCase() === q || String(t.bpm||'').startsWith(q))).sort((a, b) => a.added - b.added);
+  searchList = tracks.filter(t => catSel ? catSel.f(t) : (t.title.toLowerCase().includes(q) || (t.artist||'').toLowerCase().includes(q) || (t.key||'').toLowerCase() === q || String(t.bpm||'').startsWith(q) || !!t.tags?.some(g => g.toLowerCase().includes(q.replace(/^#/, ''))))).sort((a, b) => a.added - b.added);
   const n = searchList.length;
   $('#results').innerHTML = `<div class="sech" style="padding:0 6px"><h2>${catSel ? esc(catSel.n) : 'Resultados'}${n > 1 ? ` <small style="font-weight:500;color:var(--ink2);font-size:14px">${n}</small>` : ''}</h2>${catSel ? '<button class="link" data-back="1">Volver</button>' : ''}</div>` +
     (n ? '<div id="resRows"></div><div id="resMore" style="height:1px"></div>' : '<p style="padding:0 6px;color:var(--ink2)">Nada por aquí.</p>');
@@ -1593,7 +1644,9 @@ function refreshAll() { if (page === 'lib') refresh(); else if (page === 'home')
 const FX = { ctx:null, bass:null, mid:null, high:null, master:null, an:null, gains:null, on:false };
 const EQ_KEY = 'amx.eq';
 let eqVals = (() => { try { return JSON.parse(ls.get(EQ_KEY, '') || '{"bass":0,"mid":0,"high":0,"mode":null}'); } catch { return {bass:0, mid:0, high:0, mode:null}; } })();
-const fxAllowed = () => !isIOS && !!(window.AudioContext || window.webkitAudioContext);
+const iosFX = isIOS && ls.get('amx.iosfx', '0') === '1';
+const fxAllowed = () => (!isIOS || iosFX) && !!(window.AudioContext || window.webkitAudioContext);
+if (iosFX) try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch {}
 function initFX() {
   if (FX.on || !fxAllowed()) return FX.on;
   try {
@@ -1661,7 +1714,9 @@ if (!fxAllowed()) { const n = $('#eqNote'); n.hidden = false;
   $$('.band input').forEach(i => i.disabled = true); $('#volRow').hidden = true; $('#lcdVolWrap').hidden = true; }
 
 /* =========================== Reproductor =========================== */
-const canVolume = (() => { const a = new Audio(); a.volume = 0.5; return a.volume === 0.5; })();
+const canVolume0 = (() => { const a = new Audio(); a.volume = 0.5; return a.volume === 0.5; })();
+// En iPhone el volumen de <audio> no se puede cambiar; con el ecualizador prendido el fundido va por Web Audio.
+const canVolume = canVolume0 || iosFX;
 const wantsVideo = () => current?.kind === 'video' && mode === 'video';
 async function urlsFor(t) {
   const v = URL.createObjectURL(await Files.get(t));
@@ -1902,11 +1957,14 @@ let itemT = null;
 function openItem(t) { if (!t) return; itemT = t; $('#itemTitle').textContent = t.title; $('#itemPlayAudio').hidden = t.kind !== 'video';
   $('#itemVoz').hidden = !!t.inst;
   const ip = filter.startsWith('pl:') && page === 'lib' && plById(filter.slice(3)); $('#itemPlRm').hidden = !(ip && ip.ids.includes(t.id));
-  $('#itemSel').hidden = page !== 'lib';
+  $('#itemSel').hidden = page !== 'lib'; $('#itemAud').hidden = !canToAudio(t);
   $('#itemFavTxt').textContent = t.fav ? 'Quitar de favoritas' : 'Agregar a favoritas'; openSheet('#itemSheet'); }
 async function toggleFav(t) { t.fav = !t.fav; await saveTrack(t); refreshAll(); updateUI(); toast(t.fav ? 'Agregada a favoritas' : 'Quitada de favoritas'); }
 $('#itemFav').onclick = () => { closeSheets(); toggleFav(itemT); };
 $('#itemPl').onclick = () => pickPlaylist([itemT]);
+$('#itemTag').onclick = () => openTags([itemT]);
+$('#itemAud').onclick = () => { const t = itemT; closeSheets();
+  ask(`¿Pasar "${t.title}" a solo audio? Se borra la imagen del video y se queda la canción (ocupa como 10 veces menos).`, 'Pasar a audio', () => convertToAudio([t])); };
 $('#itemEdit').onclick = async () => {
   const t = itemT; if (!t) return;
   const r = await askName('Editar nombre', t.title, t.artist || ''); if (!r) return;
@@ -3052,6 +3110,7 @@ async function driveFetchOne(it) {
     if (tags.artist) t.artist = tags.artist;
     if (tags.pic) { await DB.put('thumbs', await shrinkImage(tags.pic), t.id); t.thumb = true; t.art = true; t.tv = 2; }
   }
+  if (autoTidy()) applyTidy(t);
   await saveTrack(t); tracks.push(t); wantAnalysis(t);
   if (!current && tracks.length === 1) { queue = tracks.slice(); qi = 0; }
 }
@@ -3337,7 +3396,7 @@ function applyLook() {
 }
 matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change', applyLook);
 applyLook();
-const APP_VERSION = '3.2 · 4 dic 2026';
+const APP_VERSION = '3.4 · 6 dic 2026';
 const IC = (bg, path) => `<span class="ico" style="background:${bg}"><svg viewBox="0 0 24 24"><path d="${path}"/></svg></span>`;
 const P_FADE = 'M2 18 12 6v12zm10 0 10-12v12z', P_MIX = 'M7 7h10v3l4-4-4-4v3H5v6h2zm10 10H7v-3l-4 4 4 4v-3h12v-6h-2z', P_EQ = 'M5 3h2v6h2v2H3V9h2zm2 10v8H5v-8zm4-10h2v10h2v2H9v-2h2zm2 14v4h-2v-4zm4-14h2v2h2v2h-6V5h2zm2 6v12h-2V9z',
   P_VOL = 'M4 9h4l5-4v14l-5-4H4zm12.5 3a4.5 4.5 0 0 0-2.5-4v8a4.5 4.5 0 0 0 2.5-4z', P_DRIVE = 'M7.7 3h8.6l6.2 10.8-4.3 7.2H5.8l-4.3-7.2zm1.2 2L4 13.5 6.5 18 11.4 9.5zm6.2 0h-3.6l7.4 12.8 2-3.3zM8.6 19h8.8l-2-3.5H10.6z',
@@ -3347,6 +3406,7 @@ const P_FADE = 'M2 18 12 6v12zm10 0 10-12v12z', P_MIX = 'M7 7h10v3l4-4-4-4v3H5v6
   P_DOWN = 'M13 4v8.2l3.6-3.6L18 10l-6 6-6-6 1.4-1.4 3.6 3.6V4zM5 18h14v2H5z', P_INFO = 'M11 10h2v7h-2zm0-3h2v2h-2zm1-5a10 10 0 1 1 0 20 10 10 0 0 1 0-20z', P_CHART = 'M4 20V10h3v10zm6 0V4h3v16zm6 0v-7h3v7z',
   P_REFRESH = 'M17.6 6.4A8 8 0 1 0 20 12h-2a6 6 0 1 1-1.8-4.2L13 11h7V4z', P_PARTY = 'M3 21 9 6l9 9zm9-18 1 3m4 0 2-2m0 6 3-1';
 const sumSize = list => list.reduce((s, t) => s + (t.size || 0), 0);
+const P_PEN = 'M3 17.3V21h3.7L17.8 9.9l-3.7-3.7zM20.7 7a1 1 0 0 0 0-1.4l-2.3-2.3a1 1 0 0 0-1.4 0l-1.8 1.8 3.7 3.7z';
 async function iaCacheSize() { try { const c = await caches.open('amx-ia'); const ks = await c.keys(); let n = 0; for (const k of ks) { const r = await c.match(k); n += +(r.headers.get('content-length') || 0) || (await r.clone().blob()).size; } return n; } catch { return 0; } }
 async function renderSettings() {
   const el = $('#set'); if (!el) return;
@@ -3360,8 +3420,15 @@ async function renderSettings() {
     <label class="opt">${IC('#5856d6', P_MIX)}<span>Auto Mix<small>Pasa sola a la siguiente con fundido</small></span><input type="checkbox" class="tgl" id="sAuto" ${autoMix ? 'checked' : ''}></label>
     <label class="opt">${IC('#ff9500', P_FADE)}<span>Duración del fundido</span><select id="sFade">${[0, 3, 5, 8, 12].map(v => `<option value="${v}" ${v === fadeDur ? 'selected' : ''}>${v ? v + ' segundos' : 'Sin fundido'}</option>`).join('')}</select></label>
     <label class="opt">${IC('#34c759', P_VOL)}<span>Volumen parejo<small>${canVolume ? 'Ninguna canción suena más fuerte que otra' : 'En iPhone Apple no deja cambiar el volumen desde una app web'}</small></span><input type="checkbox" class="tgl" id="sNorm" ${normOn ? 'checked' : ''} ${canVolume ? '' : 'disabled'}></label>
+    ${isIOS ? `<label class="opt">${IC('#ff2d55', P_EQ)}<span>Ecualizador y volumen en iPhone<small>Prueba: activa EQ, volumen y fundidos. Si la música se corta con la pantalla bloqueada, apágalo.</small></span><input type="checkbox" class="tgl" id="sIosFx" ${iosFX ? 'checked' : ''}></label>` : ''}
     <button class="opt" id="sEq">${IC('#ff2d55', P_EQ)}<span>Ecualizador y modos</span><span class="val">${eqVals.mode ? (MODES[eqVals.mode]?.n || 'Personalizado') : 'Normal'} ›</span></button>
   </div></div>
+  <div><h2>Nombres</h2><div class="optgroup">
+    <label class="opt">${IC('#ff9500', P_PEN)}<span>Limpiar nombres de un jalón<small>Quita "(Official Video)", "y2mate", "HD"… y separa "Artista - Canción"</small></span><input type="checkbox" class="tgl" id="sTidy" ${ls.get('amx.tidyOn', '0') === '1' ? 'checked' : ''}></label>
+    ${ls.get('amx.tidyOn', '0') === '1' ? `<label class="opt">${IC('#ff9500', P_PEN)}<span>Limpiar también lo nuevo<small>Al agregar o bajar de Drive</small></span><input type="checkbox" class="tgl" id="sTidyAuto" ${autoTidy() ? 'checked' : ''}></label>
+    <button class="opt" id="sTidyNow">${IC('#34c759', P_PEN)}<span>Limpiar toda la biblioteca ahora</span><span class="val">${tidyPlan(tracks).length} por arreglar ›</span></button>
+    ${tracks.some(t => t.tidyPrev) ? `<button class="opt" id="sTidyUndo">${IC('#8e8e93', P_REFRESH)}<span>Deshacer limpieza</span><span class="val">${tracks.filter(t => t.tidyPrev).length} ›</span></button>` : ''}` : ''}
+  </div><p class="help">Los que editaste a mano no se tocan.</p></div>
   <div><h2>Google Drive</h2><div class="optgroup">
     <div class="opt">${IC('#1a73e8', P_DRIVE)}<span>Cuenta<small>${user ? esc(user) : tokenOk() ? 'Conectada' : 'No conectada'}</small></span>${tokenOk() || user ? '<button class="textbtn" id="sDrvOut">Desconectar</button>' : '<button class="textbtn" id="sDrvIn">Conectar</button>'}</div>
     <button class="opt" id="sDrvOpen">${IC('#fbbc04', P_BOX)}<span>Carpeta<small>${esc(folder)}</small></span><span class="val">Abrir ›</span></button>
@@ -3372,6 +3439,8 @@ async function renderSettings() {
     <div class="opt" style="display:block"><span>${fmtSize(usage)} usados de ${fmtSize(quota)}</span>
       <div class="usage"><i style="width:${quota ? lib / quota * 100 : 0}%;background:var(--accent)"></i><i style="width:${quota ? ia / quota * 100 : 0}%;background:#5856d6"></i></div>
       <small style="color:var(--ink2)">Biblioteca ${fmtSize(lib)} (${tracks.length}) · Motor de IA ${fmtSize(ia)}</small></div>
+    <button class="opt" id="sSpace">${IC('#34c759', P_BOX)}<span>Repetidos y lo que más pesa<small>Borra repetidos o pasa videos a solo audio</small></span><span class="val">›</span></button>
+    ${tracks.some(canToAudio) ? `<button class="opt" id="sAllAud">${IC('#34a853', P_DOWN)}<span>Pasar todos los videos a solo audio<small>Liberas como ${fmtSize(sumSize(tracks.filter(canToAudio)) * 0.88)}</small></span><span class="val">${tracks.filter(canToAudio).length} ›</span></button>` : ''}
     <button class="opt" id="sClrIA">${IC('#5856d6', P_TRASH)}<span>Borrar motor de IA<small>Se vuelve a bajar si usas Quitar voz con IA</small></span><span class="val">${fmtSize(ia)}</span></button>
     <button class="opt" id="sClrCache">${IC('#8e8e93', P_REFRESH)}<span>Borrar caché de la app<small>No borra tu música</small></span></button>
     <button class="opt danger" id="sClrDrv" ${drv.length ? '' : 'disabled'}>${IC('#ff3b30', P_TRASH)}<span>Borrar lo bajado de Drive</span><span class="val">${drv.length} · ${fmtSize(sumSize(drv))}</span></button>
@@ -3400,6 +3469,16 @@ async function renderSettings() {
   on('sFade', 'onchange', e => setFade(+e.target.value));
   on('sNorm', 'onchange', e => setNorm(e.target.checked));
   on('sEq', 'onclick', () => openSheet('#eqSheet'));
+  on('sIosFx', 'onchange', e => { ls.set('amx.iosfx', e.target.checked ? '1' : '0'); toast(e.target.checked ? 'Prendido. Reiniciando la app…' : 'Apagado. Reiniciando la app…'); setTimeout(() => location.reload(), 900); });
+  on('sTidy', 'onchange', e => { ls.set('amx.tidyOn', e.target.checked ? '1' : '0'); renderSettings(); });
+  on('sTidyAuto', 'onchange', e => ls.set('amx.tidyAuto', e.target.checked ? '1' : '0'));
+  on('sTidyNow', 'onclick', () => tidyAsk(tracks));
+  on('sTidyUndo', 'onclick', () => ask('¿Regresar los nombres como estaban antes de limpiarlos?', 'Deshacer', async () => { let n = 0;
+    for (const t of tracks) if (t.tidyPrev) { t.title = t.tidyPrev.title; if (t.tidyPrev.artist) t.artist = t.tidyPrev.artist; else delete t.artist; delete t.tidyPrev; await saveTrack(t); n++; }
+    refreshAll(); updateUI(); toast(`${n} nombres regresados`); renderSettings(); }));
+  on('sSpace', 'onclick', openSpace);
+  on('sAllAud', 'onclick', () => { const l = tracks.filter(canToAudio);
+    ask(`¿Pasar tus ${l.length} videos a solo audio? Se quita la imagen del video y te quedas con la canción. Liberas como ${fmtSize(sumSize(l) * 0.88)}. No se puede deshacer.`, 'Pasar a audio', () => convertToAudio(l)); });
   on('sDrvIn', 'onclick', openDrive); on('sDrvOpen', 'onclick', openDrive);
   on('sDrvOut', 'onclick', () => { try { if (Drive.token) google.accounts.oauth2.revoke(Drive.token, () => {}); } catch {} Drive.token = null; ls.set('amx.driveUser', ''); toast('Drive desconectado'); renderSettings(); });
   el.querySelectorAll('#sDrvMode button').forEach(b => b.onclick = () => { Drive.mode = b.dataset.v; ls.set('amx.driveMode', Drive.mode); renderSettings(); });
@@ -3416,7 +3495,7 @@ async function renderSettings() {
   on('sUpdate', 'onclick', checkUpdate);
   on('sInstall', 'onclick', () => openSheet('#installSheet'));
 }
-const BK_FIELDS = ['title', 'artist', 'fav', 'plays', 'secs', 'lyrics', 'played', 'bpm', 'key', 'startAt', 'effDur'];
+const BK_FIELDS = ['title', 'artist', 'fav', 'plays', 'secs', 'lyrics', 'played', 'bpm', 'key', 'startAt', 'effDur', 'tags'];
 function exportBackup() {
   const settings = {}; try { for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k.startsWith('amx.') && !/driveQueue|driveClient|iosTip|playlists/.test(k)) settings[k] = localStorage.getItem(k); } } catch {}
   const key = id => { const t = tracks.find(x => x.id === id); return t ? (t.driveId ? 'd:' + t.driveId : t.name + '|' + t.size) : null; };
@@ -3499,7 +3578,8 @@ $('#plPick').onclick = async e => {
   if (selMode) exitSelect();
 };
 function renderPlChips() {
-  const c = $('#chips'); c.querySelectorAll('.chip.pl,.chip.plnew').forEach(x => x.remove());
+  const c = $('#chips'); c.querySelectorAll('.chip.pl,.chip.plnew,.chip.tagc').forEach(x => x.remove());
+  for (const [g] of tagCounts()) { const b = document.createElement('button'); b.className = 'chip tagc' + (filter === 'tag:' + g ? ' on' : ''); b.dataset.f = 'tag:' + g; b.textContent = g; c.appendChild(b); }
   for (const p of playlists) { const b = document.createElement('button'); b.className = 'chip pl' + (filter === 'pl:' + p.id ? ' on' : ''); b.dataset.f = 'pl:' + p.id; b.textContent = p.name; c.appendChild(b); }
   const nb = document.createElement('button'); nb.className = 'chip plnew'; nb.dataset.act = 'newpl'; nb.textContent = '+ Playlist'; c.appendChild(nb);
   if (filter.startsWith('pl:') && !plById(filter.slice(3))) setFilter('all');
@@ -3540,7 +3620,8 @@ function selUI() {
   const n = sel.size, inPl = filter.startsWith('pl:');
   $('#selCount').textContent = n ? `${n} seleccionado${n === 1 ? '' : 's'}` : 'Toca para elegir';
   $('#selAll').textContent = n && view.every(t => sel.has(t.id)) ? 'Ninguno' : 'Todos';
-  for (const id of ['#selPl', '#selDel', '#selPlay', '#selRm']) $(id).disabled = !n;
+  for (const id of ['#selPl', '#selDel', '#selPlay', '#selRm', '#selTag', '#selTidy', '#selAud']) $(id).disabled = !n;
+  $('#selTidy').hidden = ls.get('amx.tidyOn', '0') !== '1';
   $('#selRm').hidden = !inPl;
   renderRows(true);
 }
@@ -3549,6 +3630,11 @@ $('#selBtn').onclick = () => selMode ? exitSelect() : enterSelect();
 $('#selDone').onclick = exitSelect;
 $('#selAll').onclick = () => { if (view.every(t => sel.has(t.id))) sel.clear(); else view.forEach(t => sel.add(t.id)); selUI(); };
 $('#selPl').onclick = () => pickPlaylist(selList());
+$('#selTag').onclick = () => openTags(selList());
+$('#selTidy').onclick = () => { const l = selList(); exitSelect(); tidyAsk(l); };
+$('#selAud').onclick = () => { const l = selList().filter(canToAudio);
+  if (!l.length) return toast('Ninguno de esos se puede pasar a audio (ya son canciones)');
+  ask(`¿Pasar ${l.length} video${l.length === 1 ? '' : 's'} a solo audio? Liberas como ${fmtSize(sumSize(l) * 0.88)}.`, 'Pasar a audio', () => { exitSelect(); convertToAudio(l); }); };
 $('#selPlay').onclick = () => { const l = view.filter(t => sel.has(t.id)); queue = l; qi = 0; shufflePick = null; play(l[0]); exitSelect(); };
 $('#selRm').onclick = () => { const p = plById(filter.slice(3)); if (!p) return; const n = sel.size; p.ids = p.ids.filter(i => !sel.has(i)); savePl(); exitSelect(); refresh(); toast(`${n} quitad${n === 1 ? 'a' : 'as'} de "${p.name}"`); };
 $('#selDel').onclick = () => { const l = selList();
@@ -3594,6 +3680,175 @@ async function migrateOld() {
     ls.set('amx.migrated', '1');
   } catch (e) { console.warn('migración', e); }
 }
+
+
+/* ===================== Limpiar nombres de un jalón ===================== */
+const autoTidy = () => ls.get('amx.tidyOn', '0') === '1' && ls.get('amx.tidyAuto', '1') === '1';
+const JUNK = [
+  /\b(y2mate|ytdown|savefrom|snaptik|ssyoutube|tubemate|ytmp3|mp3juices|yt1s|onlymp3|x2convert|notube|mp3converter)(\.(com|net|is|io|cc|nu|app))?\b\s*[-_|]*\s*/gi,
+  /[(\[]\s*(?:official|oficial)?\s*(?:music\s*|lyrics?\s*|lyric\s*|hd\s*)?(?:video|audio|visualizer|videoclip|clip|lyrics?|letra|hd|hq|4k|1080p|720p|remaster(?:ed)?|con\s*letra)\s*(?:oficial|official|hd|4k)?\s*[)\]]/gi,
+  /\b(official\s*(music\s*)?video|video\s*oficial|audio\s*oficial|official\s*audio|official\s*visualizer|lyric\s*video|video\s*lyrics?|con\s*letra|videoclip\s*oficial|clip\s*oficial)\b/gi,
+  /\b(HD|HQ|4K|1080p|720p)\b/g, /#[\p{L}\d_]+/gu, /\s*[(\[]\s*[)\]]/g,
+];
+function tidyName(s) {
+  let x = String(s || '');
+  for (const r of JUNK) x = x.replace(r, ' ');
+  return x.replace(/[_]+/g, ' ').replace(/\s{2,}/g, ' ').replace(/^[\s\-–—|·:.,]+|[\s\-–—|·:,]+$/g, '').trim();
+}
+function tidyTrack(t) {
+  let title = tidyName(t.title), artist = t.artist ? tidyName(t.artist) : '';
+  if (!artist) { const m = title.match(/^(.{2,60}?)\s+[-–—]\s+(.{2,})$/); if (m) { artist = m[1].trim(); title = m[2].trim(); } }
+  return {title: title || t.title, artist};
+}
+function applyTidy(t) {
+  const r = tidyTrack(t);
+  if (r.title === t.title && (r.artist || '') === (t.artist || '')) return false;
+  if (!t.tidyPrev) t.tidyPrev = {title: t.title, artist: t.artist || ''};
+  t.title = r.title; if (r.artist) t.artist = r.artist; else delete t.artist;
+  return true;
+}
+const tidyPlan = list => list.filter(t => !t.renamed && (() => { const r = tidyTrack(t); return r.title !== t.title || (r.artist || '') !== (t.artist || ''); })());
+function tidyAsk(list) {
+  const plan = tidyPlan(list);
+  if (!plan.length) return toast('Los nombres ya están limpios');
+  const ex = plan[0], r = tidyTrack(ex);
+  ask(`Se van a arreglar ${plan.length} nombre${plan.length === 1 ? '' : 's'}. Ejemplo: "${ex.title}" → "${r.artist ? r.artist + ' · ' : ''}${r.title}". Puedes deshacerlo en Configuración.`, 'Limpiar', async () => {
+    for (const t of plan) { if (applyTidy(t)) await saveTrack(t); }
+    refreshAll(); updateUI(); toast(`${plan.length} nombres limpios`); if (page === 'set') renderSettings();
+  });
+}
+
+/* ===================== Etiquetas ===================== */
+const TAG_SUG = ['Fiesta', 'Boda', 'XV años', 'Banda', 'Cumbia', 'Reggaetón', 'Románticas', 'Corridos', 'Gym', 'Para cantar'];
+function tagCounts() { const m = new Map(); for (const t of tracks) for (const g of t.tags || []) m.set(g, (m.get(g) || 0) + 1); return [...m].sort((a, b) => b[1] - a[1] || coll.compare(a[0], b[0])); }
+let tagList = [];
+function openTags(list) {
+  tagList = list.filter(Boolean); if (!tagList.length) return;
+  $('#tagSub').textContent = tagList.length === 1 ? tagList[0].title : `${tagList.length} seleccionados`;
+  $('#tagIn').value = ''; drawTags(); closeSheets(); openSheet('#tagSheet');
+}
+function drawTags() {
+  const have = tagCounts().map(([g]) => g), all = [...have, ...TAG_SUG.filter(g => !have.includes(g))];
+  $('#tagPick').innerHTML = all.map(g => { const on = tagList.every(t => t.tags?.includes(g));
+    return `<button data-g="${esc(g)}" class="${on ? 'on' : ''}${have.includes(g) ? '' : ' sug'}">${esc(g)}</button>`; }).join('');
+}
+async function setTag(g, on) {
+  for (const t of tagList) { const has = !!t.tags?.includes(g);
+    if (on && !has) t.tags = [...(t.tags || []), g]; else if (!on && has) { t.tags = t.tags.filter(x => x !== g); if (!t.tags.length) delete t.tags; } else continue;
+    await saveTrack(t); }
+  drawTags(); renderPlChips();
+  if (filter.startsWith('tag:') && !tagCounts().some(([x]) => 'tag:' + x === filter)) setFilter('all'); else refreshAll();
+}
+$('#tagPick').onclick = e => { const b = e.target.closest('[data-g]'); if (b) setTag(b.dataset.g, !b.classList.contains('on')); };
+$('#tagAddBtn').onclick = () => { const g = $('#tagIn').value.replace(/[<>"&#]/g, '').trim().slice(0, 30); if (!g) return $('#tagIn').focus(); $('#tagIn').value = ''; setTag(g, true); };
+$('#tagIn').onkeydown = e => { if (e.key === 'Enter') $('#tagAddBtn').click(); };
+$('#tagDone').onclick = () => { closeSheets(); if (selMode) exitSelect(); };
+
+/* ===================== Pasar videos a solo audio ===================== */
+const canToAudio = t => t && t.kind === 'video' && !t.audioId && !t.inst && !tracks.some(x => x !== t && (x.mediaId || x.id) === (t.mediaId || t.id));
+let convBusy = false;
+async function convertToAudio(list) {
+  if (convBusy) return toast('Ya estoy pasando videos a audio, espera tantito');
+  list = list.filter(canToAudio); if (!list.length) return;
+  convBusy = true;
+  const prog = $('#prog'), bar = prog.querySelector('i'); prog.classList.add('show');
+  let done = 0, ok = 0, freed = 0, skipped = 0;
+  try { Drive.wake = Drive.wake || await navigator.wakeLock?.request('screen'); } catch {}
+  for (const t of list) {
+    if (t === current || pre?.id === t.id || !tracks.includes(t)) { skipped++; }
+    else try {
+      toast(`Pasando a audio ${done + 1} de ${list.length}…`, 0);
+      const file = await Files.get(t), buf = await toAudioOnly(file);
+      if (!buf || buf.byteLength < 1000) throw new Error('vacío');
+      const fid = newId(), name = t.name.replace(/\.[^/.]+$/, '') + '.m4a';
+      const store = await Files.save(fid, new File([buf], name, {type: 'audio/mp4'}));
+      const oldId = t.mediaId || t.id, oldStore = t.store, before = t.size || file.size;
+      Object.assign(t, {mediaId: fid, store, name, size: buf.byteLength, type: 'audio/mp4', kind: 'audio', fromVideo: true});
+      await saveTrack(t); await Files.removeId(oldId, oldStore);
+      freed += Math.max(0, before - buf.byteLength); ok++;
+    } catch (e) {
+      console.warn('a audio', t.name, e);
+      if (e?.name === 'QuotaExceededError') { toast('No hay espacio ni para el audio. Borra algo primero.'); break; }
+    }
+    bar.style.width = (++done / list.length * 100) + '%';
+    if (done % 5 === 0) refreshAll();
+    await yieldUI();
+  }
+  prog.classList.remove('show'); bar.style.width = 0; convBusy = false;
+  if (!Drive.running) { try { await Drive.wake?.release(); } catch {} Drive.wake = null; }
+  refreshAll(); updateUI(); updateStorage(); if (page === 'set') renderSettings();
+  toast(`${ok} pasado${ok === 1 ? '' : 's'} a audio · liberaste ${fmtSize(freed)}${skipped ? ` · ${skipped} sonando, otro rato` : ''}${ok + skipped < list.length ? ` · ${list.length - ok - skipped} no se pudieron` : ''}`, 5000);
+}
+
+/* ===================== Repetidos y lo que más pesa ===================== */
+const normT = s => tidyName(s).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, '');
+function findDupes() {
+  const by = new Map();
+  for (const t of tracks) { if (t.inst) continue; const k = normT((t.artist ? t.artist + ' ' : '') + t.title) ; const k2 = normT(t.title);
+    const key = k2.length >= 3 ? k2 : k; if (!key) continue; (by.get(key) || by.set(key, []).get(key)).push(t); }
+  const groups = [];
+  for (const list of by.values()) {
+    if (list.length < 2) continue;
+    const used = new Set();
+    for (const a of list) {
+      if (used.has(a)) continue;
+      const g = [a]; used.add(a);
+      for (const b of list) if (!used.has(b) && (a.mediaId || a.id) !== (b.mediaId || b.id) && !(a.artist && b.artist && normT(a.artist) !== normT(b.artist)) &&
+        ((a.duration && b.duration) ? Math.abs(a.duration - b.duration) <= 3 : Math.abs((a.size || 0) - (b.size || 0)) <= Math.max(a.size || 0, b.size || 0) * 0.02)) { g.push(b); used.add(b); }
+      if (g.length > 1) {
+        const score = t => (t.fav ? 1e9 : 0) + (t.plays || 0) * 1e5 + (t.kind === 'video' ? 1e3 : 0) - t.added / 1e13;
+        g.sort((x, y) => score(y) - score(x)); groups.push(g);
+      }
+    }
+  }
+  return groups;
+}
+let dupCache = null;
+function spaceCardHTML() {
+  if (tracks.length < 2) return '';
+  dupCache = findDupes(); const extra = dupCache.flatMap(g => g.slice(1));
+  if (!extra.length) return '';
+  return `<button class="spcard lg" data-act="space"><svg viewBox="0 0 24 24"><path d="M16 1H4a2 2 0 0 0-2 2v14h2V3h12zm3 4H8a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2zm0 16H8V7h11z"/></svg><span>Tienes ${extra.length} repetido${extra.length === 1 ? '' : 's'}<small>Bórralos y liberas ${fmtSize(sumSize(extra))}</small></span><b style="color:var(--accent)">Ver ›</b></button>`;
+}
+async function removeDupes(groups) {
+  const gone = [];
+  for (const g of groups) {
+    const keep = g[0];
+    for (const d of g.slice(1)) {
+      keep.plays = (keep.plays || 0) + (d.plays || 0); keep.secs = (keep.secs || 0) + (d.secs || 0); keep.fav = keep.fav || d.fav;
+      if (d.tags) keep.tags = [...new Set([...(keep.tags || []), ...d.tags])];
+      for (const p of playlists) p.ids = [...new Set(p.ids.map(i => i === d.id ? keep.id : i))];
+      gone.push(d);
+    }
+    await saveTrack(keep);
+  }
+  savePl(); await deleteTracks(gone); return gone;
+}
+function openSpace() {
+  const groups = findDupes(), extra = groups.flatMap(g => g.slice(1));
+  const big = tracks.slice().sort((a, b) => (b.size || 0) - (a.size || 0)).slice(0, 30);
+  const vids = tracks.filter(canToAudio);
+  $('#spSub').textContent = `${tracks.length} en tu biblioteca · ${fmtSize(sumSize(tracks))}`;
+  const row = (t, btns) => `<div class="sprow" data-id="${esc(t.id)}"><span>${esc(t.title)}<small>${t.kind === 'video' ? 'Video' : 'Audio'} · ${fmtSize(t.size || 0)}${t.duration ? ' · ' + fmt(t.duration) : ''}${t.plays ? ` · ${t.plays} veces` : ''}</small></span>${btns}</div>`;
+  $('#spBox').innerHTML =
+    `<h4>Repetidos</h4>` + (groups.length ? `<div class="optgroup"><div class="sprow"><span>${extra.length} de más<small>Se queda uno de cada (el favorito o el más escuchado). Sus playlists, etiquetas y reproducciones pasan al que se queda.</small></span><button class="danger" data-act="alldup">Borrar ${extra.length} · ${fmtSize(sumSize(extra))}</button></div></div>` +
+      groups.slice(0, 40).map((g, gi) => `<div class="optgroup">${g.map((t, i) => row(t, i ? `<button class="danger" data-del="${esc(t.id)}">Borrar</button>` : '<b>Se queda</b>')).join('')}</div>`).join('')
+      : '<p class="drvsum">No encontré repetidos 👌</p>') +
+    `<h4>Lo que más pesa</h4>` + (vids.length ? `<div class="optgroup"><div class="sprow"><span>${vids.length} video${vids.length === 1 ? '' : 's'}<small>Pasarlos a solo audio libera como ${fmtSize(sumSize(vids) * 0.88)}</small></span><button data-act="allaud">Todos a audio</button></div></div>` : '') +
+    `<div class="optgroup">${big.map(t => row(t, (canToAudio(t) ? `<button data-aud="${esc(t.id)}">Solo audio</button>` : '') + `<button class="danger" data-del="${esc(t.id)}">Borrar</button>`)).join('')}</div>`;
+  closeSheets(); openSheet('#spaceSheet');
+  $('#spBox').onclick = e => {
+    const b = e.target.closest('button'); if (!b) return;
+    const byId = id => tracks.find(x => x.id === id);
+    if (b.dataset.act === 'alldup') return ask(`¿Borrar ${extra.length} repetidos? Liberas ${fmtSize(sumSize(extra))}.`, 'Borrar', async () => { const g = await removeDupes(groups); toast(`${g.length} repetidos borrados`); refreshAll(); });
+    if (b.dataset.act === 'allaud') return ask(`¿Pasar ${vids.length} videos a solo audio? Liberas como ${fmtSize(sumSize(vids) * 0.88)}. No se puede deshacer.`, 'Pasar a audio', () => convertToAudio(vids));
+    if (b.dataset.aud) { const t = byId(b.dataset.aud); if (t) ask(`¿Pasar "${t.title}" a solo audio?`, 'Pasar a audio', () => convertToAudio([t])); return; }
+    if (b.dataset.del) { const t = byId(b.dataset.del); if (!t) return;
+      const g = groups.find(x => x.includes(t) && x[0] !== t);
+      ask(`¿Borrar "${t.title}" del dispositivo?`, 'Borrar', async () => { if (g) await removeDupes([[g[0], t]]); else await deleteTracks([t]); toast('Borrado'); openSpace(); }); }
+  };
+}
+$('#spClose').onclick = closeSheets;
 
 /* ===================== Arranque ===================== */
 (async () => {
