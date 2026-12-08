@@ -3939,41 +3939,60 @@ function openComp(list) {
 }
 $('#compOpts').onclick = e => { const b = e.target.closest('[data-p]'); if (!b) return; closeSheets(); compressTracks(compList, b.dataset.p); };
 $('#compNo').onclick = closeSheets;
+// Fila de compresión: si ya está trabajando, lo que pidas se forma y se hace después, solo.
+let compJobs = null; const compWaiting = new Set();
+const compLeft = () => compWaiting.size;
+const isLight = t => !!t.compressed && (t.size || 0) <= compMB() * 1.15e6;
 async function compressTracks(list, preset) {
-  if (convBusy) return toast('Ya estoy trabajando en otros videos, espera tantito');
-  list = list.filter(canCompress); if (!list.length) return;
+  list = list.filter(t => canCompress(t) && !compWaiting.has(t.id)); if (!list.length) return toast(compJobs ? 'Ya está en la fila' : 'Nada que comprimir');
+  list.forEach(t => compWaiting.add(t.id));
+  if (compJobs) { compJobs.push(...list.map(t => ({t, preset}))); toast(`Agregado a la fila · faltan ${compLeft()}`); return; }
+  compJobs = list.map(t => ({t, preset}));
+  while (convBusy) { toast(`En la fila · empiezo cuando termine lo de audio`, 0); await new Promise(r => setTimeout(r, 1000)); }
   convBusy = true;
   const prog = $('#prog'), bar = prog.querySelector('i'); prog.classList.add('show');
   let done = 0, ok = 0, freed = 0, skipped = 0, same = 0, fatal = '';
   try { Drive.wake = Drive.wake || await navigator.wakeLock?.request('screen'); } catch {}
-  for (const t of list) {
+  for (; done < compJobs.length; ) {
+    const {t, preset: pr} = compJobs[done], total = compJobs.length;
     if (pre?.id === t.id && !fade) clearPre();
     if (t === current || pre?.id === t.id || !tracks.includes(t)) skipped++;
     else try {
-      const label = `Comprimiendo ${done + 1} de ${list.length}`; toast(label + '…', 0);
+      const label = `Comprimiendo ${done + 1} de ${total}`; toast(label + '…', 0);
       const file = await Files.get(t);
-      const r = await compressFile(file, preset, p => { toast(`${label} · ${Math.round(p * 100)}%`, 0); bar.style.width = ((done + p) / list.length * 100) + '%'; });
+      const r = await compressFile(file, pr, p => { toast(`Comprimiendo ${done + 1} de ${compJobs.length} · ${Math.round(p * 100)}%`, 0); bar.style.width = ((done + p) / compJobs.length * 100) + '%'; });
       if (!r) same++;
       else {
         const oldId = t.mediaId || t.id, oldStore = t.store, before = t.size || file.size;
-        Object.assign(t, {mediaId: r.id, store: r.store, size: r.size, type: 'video/mp4', name: t.name.replace(/\.[^/.]+$/, '') + '.mp4', compressed: preset});
+        Object.assign(t, {mediaId: r.id, store: r.store, size: r.size, type: 'video/mp4', name: t.name.replace(/\.[^/.]+$/, '') + '.mp4', compressed: pr});
         await saveTrack(t); await Files.removeId(oldId, oldStore);
         freed += Math.max(0, before - r.size); ok++;
       }
     } catch (e) {
       console.warn('comprimir', t.name, e);
-      if (e?.fatal) { fatal = e.message; break; }
-      if (e?.name === 'QuotaExceededError') { fatal = 'No hay espacio ni para el video comprimido. Borra algo primero.'; break; }
+      if (e?.fatal) { fatal = e.message; }
+      if (e?.name === 'QuotaExceededError') { fatal = 'No hay espacio ni para el video comprimido. Borra algo primero.'; }
     }
-    bar.style.width = (++done / list.length * 100) + '%';
+    compWaiting.delete(t.id); done++;
+    if (fatal) break;
+    bar.style.width = (done / compJobs.length * 100) + '%';
     if (done % 5 === 0) { refreshAll(); updateStorage(); }
+    if ($('#spaceSheet').classList.contains('open')) markSpaceRow(t);
     await yieldUI();
   }
+  const n = compJobs.length; compJobs = null; compWaiting.clear();
   prog.classList.remove('show'); bar.style.width = 0; convBusy = false;
   if (!Drive.running) { try { await Drive.wake?.release(); } catch {} Drive.wake = null; }
   refreshAll(); updateUI(); updateStorage(); if (page === 'set') renderSettings();
-  const fail = list.length - ok - skipped - same;
+  const fail = done - ok - skipped - same;
   toast(fatal || `${ok} comprimido${ok === 1 ? '' : 's'} · liberaste ${fmtSize(freed)}${same ? ` · ${same} ya estaban ligeros` : ''}${skipped ? ` · ${skipped} sonando, otro rato` : ''}${fail > 0 ? ` · ${fail} no se pudieron` : ''}`, 6000);
+}
+// En "Liberar espacio": el renglón muestra si está en la fila o ya quedó
+function markSpaceRow(t) {
+  const b = $('#spBox')?.querySelector(`[data-comp="${CSS.escape(t.id)}"]`); if (!b) return;
+  const r = b.closest('.sprow'), sm = r?.querySelector('small');
+  if (compWaiting.has(t.id)) { b.textContent = 'En fila'; b.disabled = true; }
+  else { b.textContent = isLight(t) ? 'Listo ✓' : 'Comprimir'; b.disabled = isLight(t); if (sm && t.compressed) sm.textContent = `Video · ${fmtSize(t.size || 0)}${t.duration ? ' · ' + fmt(t.duration) : ''}`; }
 }
 
 /* ===================== Repetidos y lo que más pesa ===================== */
@@ -4023,23 +4042,25 @@ async function removeDupes(groups) {
 function openSpace() {
   const groups = findDupes(), extra = groups.flatMap(g => g.slice(1));
   const big = tracks.slice().sort((a, b) => (b.size || 0) - (a.size || 0)).slice(0, 30);
-  const vids = tracks.filter(canToAudio);
+  const vids = tracks.filter(canToAudio), compTodo = big.filter(t => canCompress(t) && (t.size || 0) > compMB() * 1.15e6 && !compWaiting.has(t.id));   // solo los que salen en la lista de abajo
   $('#spSub').textContent = `${tracks.length} en tu biblioteca · ${fmtSize(sumSize(tracks))}`;
   const row = (t, btns) => `<div class="sprow" data-id="${esc(t.id)}"><span>${esc(t.title)}<small>${t.kind === 'video' ? 'Video' : 'Audio'} · ${fmtSize(t.size || 0)}${t.duration ? ' · ' + fmt(t.duration) : ''}${t.plays ? ` · ${t.plays} veces` : ''}</small></span>${btns}</div>`;
   $('#spBox').innerHTML =
     `<h4>Repetidos</h4>` + (groups.length ? `<div class="optgroup"><div class="sprow"><span>${extra.length} de más<small>Se queda uno de cada (el favorito o el más escuchado). Sus playlists, etiquetas y reproducciones pasan al que se queda.</small></span><button class="danger" data-act="alldup">Borrar ${extra.length} · ${fmtSize(sumSize(extra))}</button></div></div>` +
       groups.slice(0, 40).map((g, gi) => `<div class="optgroup">${g.map((t, i) => row(t, i ? `<button class="danger" data-del="${esc(t.id)}">Borrar</button>` : '<b>Se queda</b>')).join('')}</div>`).join('')
       : '<p class="drvsum">No encontré repetidos 👌</p>') +
-    `<h4>Lo que más pesa</h4>` + (vids.length ? `<div class="optgroup"><div class="sprow"><span>${vids.length} video${vids.length === 1 ? '' : 's'}<small>Pasarlos a solo audio libera como ${fmtSize(sumSize(vids) * 0.88)}</small></span><button data-act="allaud">Todos a audio</button></div><div class="sprow"><span>O comprimirlos<small>Siguen siendo video, con menos calidad</small></span><button data-act="allcomp">Comprimir</button></div></div>` : '') +
-    `<div class="optgroup">${big.map(t => row(t, (canCompress(t) ? `<button data-comp="${esc(t.id)}">Comprimir</button><button data-aud="${esc(t.id)}">Audio</button>` : '') + `<button class="danger" data-del="${esc(t.id)}">Borrar</button>`)).join('')}</div>`;
+    `<h4>Lo que más pesa</h4>` + (vids.length ? `<div class="optgroup"><div class="sprow"><span>${vids.length} video${vids.length === 1 ? '' : 's'}<small>Pasarlos a solo audio libera como ${fmtSize(sumSize(vids) * 0.88)}</small></span><button data-act="allaud">Todos a audio</button></div></div>` : '') +
+    (compTodo.length ? `<div class="optgroup"><div class="sprow"><span>Comprimir los de esta lista<small>Los ${compTodo.length} video${compTodo.length === 1 ? '' : 's'} de abajo (${fmtSize(sumSize(compTodo))}) quedan en ~${compMB()} MB cada uno. Se forman en fila y se hacen solos.</small></span><button data-act="allcomp">Comprimir ${compTodo.length}</button></div></div>` : '') +
+    `<div class="optgroup">${big.map(t => row(t, (canCompress(t) ? `<button data-comp="${esc(t.id)}" ${compWaiting.has(t.id) || isLight(t) ? 'disabled' : ''}>${compWaiting.has(t.id) ? 'En fila' : isLight(t) ? 'Listo ✓' : 'Comprimir'}</button><button data-aud="${esc(t.id)}">Audio</button>` : '') + `<button class="danger" data-del="${esc(t.id)}">Borrar</button>`)).join('')}</div>`;
   closeSheets(); openSheet('#spaceSheet');
   $('#spBox').onclick = e => {
     const b = e.target.closest('button'); if (!b) return;
     const byId = id => tracks.find(x => x.id === id);
     if (b.dataset.act === 'alldup') return ask(`¿Borrar ${extra.length} repetidos? Liberas ${fmtSize(sumSize(extra))}.`, 'Borrar', async () => { const g = await removeDupes(groups); toast(`${g.length} repetidos borrados`); refreshAll(); });
-    if (b.dataset.act === 'allcomp') return openComp(vids);
+    if (b.dataset.act === 'allcomp') { if (!compTodo.length) return toast('Ya están todos ligeros');
+      return ask(`¿Comprimir ${compTodo.length === 1 ? 'el video' : 'los ' + compTodo.length + ' videos'} de la lista a ~${compMB()} MB cada uno? Se hacen solos, uno tras otro. Deja la app abierta.`, 'Comprimir', () => { compressTracks(compTodo, 'auto'); setTimeout(openSpace, 300); }); }
     if (b.dataset.act === 'allaud') return ask(`¿Pasar ${vids.length} videos a solo audio? Liberas como ${fmtSize(sumSize(vids) * 0.88)}. No se puede deshacer.`, 'Pasar a audio', () => convertToAudio(vids));
-    if (b.dataset.comp) { const t = byId(b.dataset.comp); if (t) openComp([t]); return; }
+    if (b.dataset.comp) { const t = byId(b.dataset.comp); if (t) { compressTracks([t], 'auto'); markSpaceRow(t); } return; }
     if (b.dataset.aud) { const t = byId(b.dataset.aud); if (t) ask(`¿Pasar "${t.title}" a solo audio?`, 'Pasar a audio', () => convertToAudio([t])); return; }
     if (b.dataset.del) { const t = byId(b.dataset.del); if (!t) return;
       const g = groups.find(x => x.includes(t) && x[0] !== t);
