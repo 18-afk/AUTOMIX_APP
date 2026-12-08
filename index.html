@@ -138,7 +138,7 @@ svg{width:22px;height:22px;fill:currentColor;flex:none}
 .progress i{display:block;height:100%;background:var(--accent);width:0;transition:width .2s}
 .listwrap{flex:1;overflow-y:auto;position:relative;padding:6px calc(var(--gut) - 6px) calc(170px + var(--safe-b));scrollbar-width:thin}
 .spacer{position:relative;width:100%}
-.row{position:absolute;left:0;top:0;display:flex;align-items:center;gap:12px;padding:6px;border-radius:10px;cursor:pointer}
+.row{contain:layout style;backface-visibility:hidden;position:absolute;left:0;top:0;display:flex;align-items:center;gap:12px;padding:6px;border-radius:10px;cursor:pointer}
 .row:hover{background:var(--fill)}
 .row .thumb{width:52px;height:52px;border-radius:6px}
 .row.vid .thumb{width:88px}
@@ -346,6 +346,7 @@ input[type=range]:disabled{opacity:.4}
 .btnrow{display:flex;gap:8px;margin-top:16px}
 .btn{flex:1;height:48px;border-radius:12px;background:var(--fill);font-weight:600}
 .btn.primary{background:var(--accent);color:#fff}
+.btn.primary.danger{background:#ff3b30}
 .picklist{max-height:60vh;overflow-y:auto;background:var(--bg3);border-radius:12px}
 .picklist .row{position:relative;width:100%}
 
@@ -1281,6 +1282,8 @@ async function importFiles(list) {
   refreshAll(); updateStorage();
   toast(added ? `Agregados ${added} track${added>1?'s':''}` : 'Ya estaban en tu biblioteca');
   if (!current && added) { queue = view.slice(); qi = 0; }
+  const big = compAutoOn() ? tracks.slice(-added).filter(isBigVideo) : [];
+  if (big.length && !convBusy) setTimeout(() => compressTracks(big, 'auto'), 1500);
 }
 
 /* ================ Miniaturas de video (bajo demanda) ================ */
@@ -1292,6 +1295,7 @@ async function runThumbs() {
   if (thumbBusy) return; thumbBusy = true;
   while (thumbQueue.length) {
     const t = thumbQueue.pop();
+    await calm();
     try { await makeThumb(t); } catch (e) { console.warn('miniatura', t.name, e); if (t.thumb !== true) t.thumb = 'x'; t.tv = 2; if (t.duration == null) t.duration = 0; }
     t._q = false; repaintTrack(t);
   }
@@ -1339,7 +1343,7 @@ function paintThumb(el, t) {
 const thumbV = t => String(t.thumb) + (t.tv||1) + (t.thumb === true ? '' : '|' + t.title + '|' + (t.bpm || ''));
 function thumbOf(el, t) { if (el.dataset.id !== t.id || el.dataset.v !== thumbV(t)) paintThumb(el, t); }
 function repaintTrack(t) {
-  renderRows(true);
+  repaintRow(t);
   $$(`.tile[data-id="${t.id}"] .thumb`).forEach(el => thumbOf(el, t));
   if (t === current) updateUI();
 }
@@ -1348,6 +1352,9 @@ function repaintTrack(t) {
 const MAX_ANALYZE = 60e6;
 const anQueue = []; let anBusy = false;
 function wantAnalysis(t) { if ((!t.analyzed || (t.av||1) < 3) && !t._a && !(t.analyzed && t.size > MAX_ANALYZE && (t.av||1) >= 2)) { t._a = true; anQueue.push(t); setTimeout(runAnalysis, 2500); } }
+// Mientras deslizas la lista, los trabajos pesados (miniaturas, BPM) esperan: así no se traba.
+let lastScroll = 0;
+const calm = async () => { while (performance.now() - lastScroll < 700) await new Promise(r => setTimeout(r, 250)); };
 const idle = (ms = 400) => new Promise(r => setTimeout(() => window.requestIdleCallback ? requestIdleCallback(r, {timeout: 4000}) : r(), ms));
 async function runAnalysis() {
   if (anBusy) return; anBusy = true;
@@ -1355,10 +1362,11 @@ async function runAnalysis() {
     const t = anQueue.shift();
     if (!tracks.includes(t)) continue;
     if (VZ.busy || (isIOS && Drive.running)) { anQueue.unshift(t); await new Promise(r => setTimeout(r, 3000)); continue; }
+    await calm();
     try { await analyzeTrack(t); } catch (e) { console.warn('análisis', t.name, e); }
     t.analyzed = true; t.av = 3; t._a = false; await saveTrack(t);
     if (t === current) applyNorm(audio, t);
-    renderRows(true); if (t === current || t === peekNext()) updateUI();
+    repaintRow(t); if (t === current || t === peekNext()) updateUI();
     await idle(document.hidden ? 50 : 600);
   }
   anBusy = false;
@@ -1374,8 +1382,8 @@ async function analyzeTrack(t) {
   const buf = await decodeAt(await file.arrayBuffer(), 22050);
   const d = buf.getChannelData(0), sr = buf.sampleRate;
   t.duration = t.duration || buf.duration;
-  t.bpm = estimateBPM(d, sr); await idle(0);
-  t.key = estimateKey(d, sr); await idle(0);
+  t.bpm = estimateBPM(d, sr); await idle(0); await calm();
+  t.key = estimateKey(d, sr); await idle(0); await calm();
   t.effDur = effectiveEnd(d, sr, buf.duration);
   t.startAt = effectiveStart(d, sr);
   t.loud = loudness(d);
@@ -1472,7 +1480,7 @@ function subLine(t, long) {
 function renderRows(force) {
   if (!listEl.offsetParent) return;
   const L = layout(), top = listEl.scrollTop, h = listEl.clientHeight;
-  const r1 = Math.max(0, Math.floor(top / L.rh) - 2), r2 = Math.ceil((top + h) / L.rh) + 2;
+  const r1 = Math.max(0, Math.floor(top / L.rh) - 3), r2 = Math.ceil((top + h) / L.rh) + 4;
   const start = r1 * L.cols, end = Math.min(view.length, r2 * L.cols);
   const key = start + ':' + end + ':' + L.cols + ':' + Math.round(L.cw) + viewMode;
   if (!force && renderRows._k === key) return;
@@ -1482,24 +1490,38 @@ function renderRows(force) {
     r.innerHTML = '<div class="thumb"></div><div class="info"><div class="t"></div><div class="s"></div></div><button class="more" aria-label="Opciones">'+ICON.dots+'</button>';
     spacer.appendChild(r); pool.push(r); }
   pool.forEach((r, i) => {
-    if (i >= n) { r.style.display = 'none'; return; }
-    const idx = start + i, t = view[idx];
-    const col = idx % L.cols, row = Math.floor(idx / L.cols);
-    r.style.display = ''; r.style.width = L.cw + 'px'; r.style.height = L.rh + 'px';
-    r.style.transform = `translate(${col * (L.cw + (L.gap||0))}px,${row * L.rh}px)`; r.dataset.id = t.id;
-    r.classList.toggle('card', viewMode === 'grid'); r.classList.toggle('vid', t.kind === 'video' && t.thumb === true && !t.art);
-    r.classList.toggle('playing', current?.id === t.id); r.classList.toggle('sel', selMode && sel.has(t.id));
-    r.querySelector('.t').textContent = t.title;
-    r.querySelector('.s').innerHTML = subLine(t, true);
-    const th = r.querySelector('.thumb'); thumbOf(th, t);
-    let dEl = th.querySelector('.d');
-    if (t.duration && t.kind === 'video') { if (!dEl) { dEl = document.createElement('span'); dEl.className='d'; th.appendChild(dEl); } dEl.textContent = fmt(t.duration); } else dEl?.remove();
-    wantThumb(t);
+    if (i >= n) { if (r.style.display !== 'none') { r.style.display = 'none'; r._id = null; } return; }
+    paintRow(r, start + i, L, force);
   });
+}
+// Pinta un renglón solo si cambió algo (antes se repintaban todos en cada movimiento)
+function paintRow(r, idx, L, force) {
+  const t = view[idx]; if (!t) return;
+  const col = idx % L.cols, row = Math.floor(idx / L.cols);
+  const pos = `translate3d(${col * (L.cw + (L.gap||0))}px,${row * L.rh}px,0)`, size = L.cw + 'x' + L.rh;
+  if (r.style.display) r.style.display = '';
+  if (r._pos !== pos) { r._pos = pos; r.style.transform = pos; }
+  if (r._size !== size) { r._size = size; r.style.width = L.cw + 'px'; r.style.height = L.rh + 'px'; }
+  const sub = subLine(t, true), sig = [t.title, sub, viewMode, t.kind, t.thumb, t.art, current?.id === t.id, selMode && sel.has(t.id), t.duration].join('|');
+  if (!force && r._id === t.id && r._sig === sig) return;
+  r._id = t.id; r._sig = sig; r.dataset.id = t.id;
+  r.classList.toggle('card', viewMode === 'grid'); r.classList.toggle('vid', t.kind === 'video' && t.thumb === true && !t.art);
+  r.classList.toggle('playing', current?.id === t.id); r.classList.toggle('sel', selMode && sel.has(t.id));
+  const tEl = r.querySelector('.t'); if (tEl.textContent !== t.title) tEl.textContent = t.title;
+  r.querySelector('.s').innerHTML = sub;
+  const th = r.querySelector('.thumb'); thumbOf(th, t);
+  let dEl = th.querySelector('.d');
+  if (t.duration && t.kind === 'video') { if (!dEl) { dEl = document.createElement('span'); dEl.className='d'; th.appendChild(dEl); } dEl.textContent = fmt(t.duration); } else dEl?.remove();
+  wantThumb(t);
+}
+function repaintRow(t) {
+  if (!listEl.offsetParent) return;
+  const r = pool.find(x => x._id === t.id && x.style.display !== 'none'); if (!r) return;
+  const idx = view.indexOf(t); if (idx >= 0) paintRow(r, idx, layout(), true);
 }
 function setView(v) { viewMode = v; ls.set('amx.view', v); $('#vGrid').classList.toggle('on', v === 'grid'); $('#vList').classList.toggle('on', v === 'list'); refresh(); }
 $('#vGrid').onclick = () => setView('grid'); $('#vList').onclick = () => setView('list');
-let raf; listEl.addEventListener('scroll', () => { cancelAnimationFrame(raf); raf = requestAnimationFrame(() => renderRows()); }, {passive:true});
+let raf; listEl.addEventListener('scroll', () => { lastScroll = performance.now(); cancelAnimationFrame(raf); raf = requestAnimationFrame(() => renderRows()); }, {passive:true});
 addEventListener('resize', () => refresh());
 spacer.addEventListener('click', e => {
   const r = e.target.closest('.row'); if (!r) return;
@@ -1991,7 +2013,7 @@ $('#npMore').onclick = () => current && openItem(current);
 $('#itemPlayAudio').onclick = () => { closeSheets(); setMode('audio'); playFrom(view.includes(itemT) ? view : tracks, itemT); };
 $('#itemNext').onclick = () => { closeSheets(); if (!queue.includes(itemT)) queue.push(itemT); upNext.push(itemT); clearPre(); preloadNext(); updateUI(); toast('Sonará después'); };
 $('#itemVoz').onclick = () => { closeSheets(); $('#full').classList.remove('open'); vzSetTrack(itemT); showPage('voz'); };
-$('#itemDelete').onclick = () => { confirmAct = null; $('#confirmYes').textContent = 'Eliminar'; $('#confirmTxt').textContent = `¿Eliminar "${itemT.title}" del dispositivo?`; closeSheets(); openSheet('#confirmSheet'); };
+$('#itemDelete').onclick = () => { confirmAct = null; $('#confirmYes').textContent = 'Eliminar'; $('#confirmYes').classList.add('danger'); $('#confirmTxt').textContent = `¿Eliminar "${itemT.title}" del dispositivo?`; closeSheets(); openSheet('#confirmSheet'); };
 $('#confirmNo').onclick = closeSheets;
 $('#confirmYes').onclick = async () => {
   closeSheets(); if (confirmAct) { const f = confirmAct; confirmAct = null; return f(); } const t = itemT;
@@ -3046,7 +3068,7 @@ async function drvBrowse() {
   const fresh = files.filter(f => !have.has(f.id));
   const vids = fresh.filter(f => f.mimeType.startsWith('video/'));
   const audioOnly = Drive.mode === 'audio', lite = Drive.mode === 'lite';
-  const need = fresh.reduce((s, f) => s + (+f.size || 0) * (f.mimeType.startsWith('video/') ? (audioOnly ? 0.1 : lite ? 0.35 : 1) : 1), 0);
+  const need = fresh.reduce((s, f) => s + (+f.size || 0) * (f.mimeType.startsWith('video/') ? (audioOnly ? 0.1 : lite ? Math.min(1, compMB() * 1e6 / (+f.size || 1)) : 1) : 1), 0);
   let free = 0; try { const e = await navigator.storage.estimate(); free = Math.max(0, (e.quota || 0) - (e.usage || 0)); } catch {}
   const rows = folders.map(f => `<button class="opt" data-fid="${esc(f.id)}" data-fname="${esc(f.name)}">${f.shared ? ICON_SHARED : ICON_FOLDER}<span>${esc(f.name)}</span></button>`).join('')
     + files.slice(0, 400).map(f => `<div class="opt dfile">${f.mimeType.startsWith('video/') ? ICON_VID : ICON_NOTE}<span>${esc(f.name)}<small>${f.size ? fmtSize(+f.size) : ''}${have.has(f.id) ? ' · ya está en tu biblioteca' : ''}</small></span></div>`).join('')
@@ -3055,7 +3077,7 @@ async function drvBrowse() {
     <div class="crumbs">${crumbs}</div>
     <div class="dlist">${Drive.loading ? '<div class="opt dfile"><span>Cargando…</span></div>' : Drive.err ? `<div class="opt dfile"><span>${esc(Drive.err)}</span></div>` : rows || '<div class="opt dfile"><span>Esta carpeta no tiene música ni videos</span></div>'}</div>
     ${fresh.length ? `<div class="drvsum"><b>${vids.length}</b> video${vids.length === 1 ? '' : 's'} y <b>${fresh.length - vids.length}</b> canci${fresh.length - vids.length === 1 ? 'ón' : 'ones'} nuevos · ocuparán ${(audioOnly || lite) && vids.length ? 'aprox. ' : ''}<b>${fmtSize(need)}</b>${free ? ` de ${fmtSize(free)} libres` : ''}</div>
-    ${vids.length ? `<div class="seg" id="drvMode"><button data-m="video" class="${!audioOnly && !lite ? 'on' : ''}">Video completo</button><button data-m="lite" class="${lite ? 'on' : ''}">Video ligero (720p)</button><button data-m="audio" class="${audioOnly ? 'on' : ''}">Solo audio</button></div>` : ''}
+    ${vids.length ? `<div class="seg" id="drvMode"><button data-m="video" class="${!audioOnly && !lite ? 'on' : ''}">Video completo</button><button data-m="lite" class="${lite ? 'on' : ''}">Video ligero (~${compMB()} MB)</button><button data-m="audio" class="${audioOnly ? 'on' : ''}">Solo audio</button></div>` : ''}
     ${free && need > free ? '<p class="note">No cabe todo en tu dispositivo. Prueba con "Solo audio" o elige una carpeta más chica.</p>' : ''}` : ''}
     <div class="btnrow"><button class="btn" id="drvClose">Cerrar</button><button class="btn primary" id="drvAdd" ${fresh.length ? '' : 'disabled'}>${fresh.length ? `Agregar ${fresh.length}` : 'Agregar'}</button></div>
     ${Drive.q.length ? `<button class="linkbtn" id="drvCancelQ">Cancelar ${Drive.q.length} pendientes</button>` : ''}`;
@@ -3116,10 +3138,10 @@ async function driveFetchOne(it) {
       file = await Files.getId(aid, s2);
     } catch (e) { console.warn('solo audio', it.name, e); if (aidTmp && t.kind === 'video') DB.del('tracks', aidTmp).catch(()=>{}); }
   }
-  if (vid && it.lite && !it.audio) {
+  if (vid && !it.audio && (it.lite || (compAutoOn() && file.size > COMP_BIG))) {
     Drive.cur.step = 'comprimiendo…'; dlProg();
-    try { const r = await compressFile(file, 'media', p => { Drive.cur.step = `comprimiendo ${Math.round(p * 100)}%`; dlProg(); });
-      if (r) { await Files.removeId(id, store); Object.assign(t, {mediaId: r.id, store: r.store, size: r.size, type: 'video/mp4', name: it.name.replace(/\.[^/.]+$/, '') + '.mp4', compressed: 'media'}); } }
+    try { const r = await compressFile(file, 'auto', p => { Drive.cur.step = `comprimiendo ${Math.round(p * 100)}%`; dlProg(); });
+      if (r) { await Files.removeId(id, store); Object.assign(t, {mediaId: r.id, store: r.store, size: r.size, type: 'video/mp4', name: it.name.replace(/\.[^/.]+$/, '') + '.mp4', compressed: 'auto'}); } }
     catch (e) { console.warn('comprimir', it.name, e); }
   }
   if (t.kind === 'audio') {
@@ -3236,7 +3258,9 @@ $('#queueBtn').onclick = () => { renderQueue(); openSheet('#queueSheet'); };
 
 /* ===================== Confirmación genérica ===================== */
 let confirmAct = null;
-function ask(text, yes, fn) { confirmAct = fn; $('#confirmTxt').textContent = text; $('#confirmYes').textContent = yes; closeSheets(); openSheet('#confirmSheet'); }
+function ask(text, yes, fn, danger) { confirmAct = fn; $('#confirmTxt').textContent = text; $('#confirmYes').textContent = yes; $('#confirmYes').classList.toggle('danger', !!danger); closeSheets(); openSheet('#confirmSheet'); }
+// Para lo que borra mucho: pregunta dos veces ("¿Seguro?")
+function askSure(text, yes, sure, fn) { ask(text, yes, () => setTimeout(() => ask(sure, 'Sí, estoy seguro', fn, true), 250), true); }
 async function deleteTracks(list) {
   const set = new Set(list);
   if (current && set.has(current)) { finishFade(); audio.pause(); audio.removeAttribute('src'); detachVideo(); current = null; }
@@ -3453,6 +3477,11 @@ async function renderSettings() {
     <div class="opt">${IC('#34a853', P_DOWN)}<span>Cómo bajar los videos</span>${seg('sDrvMode', Drive.mode, [['video', 'Video'], ['lite', 'Ligero'], ['audio', 'Solo audio']])}</div>
     <label class="opt">${IC('#0a84ff', P_WIFI)}<span>Bajar solo con WiFi<small>${navigator.connection?.type !== undefined ? 'Se pausa si estás con datos' : 'Tu navegador no avisa si usas datos; desconéctalos tú en Ajustes'}</small></span><input type="checkbox" class="tgl" id="sWifi" ${ls.get('amx.driveWifi', '0') === '1' ? 'checked' : ''}></label>
   </div></div>
+  <div><h2>Comprimir videos</h2><div class="optgroup">
+    <label class="opt">${IC('#ff9500', P_BOX)}<span>Comprimir en automático los videos grandes<small>Los de más de 50 MB se bajan solos al tamaño de abajo, al agregarlos o bajarlos de Drive</small></span><input type="checkbox" class="tgl" id="sCompAuto" ${compAutoOn() ? 'checked' : ''}></label>
+    <div class="opt">${IC('#ff9500', P_BOX)}<span>Tamaño de cada video<small>Más chico = menos calidad</small></span>${seg('sCompMB', String(compMB()), [['10', '10 MB'], ['12', '12 MB'], ['15', '15 MB']])}</div>
+    ${tracks.some(isBigVideo) ? `<button class="opt" id="sCompBig">${IC('#ff9500', P_BOX)}<span>Comprimir los grandes que ya tengo<small>${tracks.filter(isBigVideo).length} videos de más de 50 MB</small></span><span class="val">${fmtSize(sumSize(tracks.filter(isBigVideo)))} ›</span></button>` : ''}
+  </div></div>
   <div><h2>Almacenamiento</h2><div class="optgroup">
     <div class="opt" style="display:block"><span>${fmtSize(usage)} usados de ${fmtSize(quota)}</span>
       <div class="usage"><i style="width:${quota ? lib / quota * 100 : 0}%;background:var(--accent)"></i><i style="width:${quota ? ia / quota * 100 : 0}%;background:#5856d6"></i></div>
@@ -3496,6 +3525,9 @@ async function renderSettings() {
     for (const t of tracks) if (t.tidyPrev) { t.title = t.tidyPrev.title; if (t.tidyPrev.artist) t.artist = t.tidyPrev.artist; else delete t.artist; delete t.tidyPrev; await saveTrack(t); n++; }
     refreshAll(); updateUI(); toast(`${n} nombres regresados`); renderSettings(); }));
   on('sSpace', 'onclick', openSpace);
+  on('sCompAuto', 'onchange', e => ls.set('amx.compAuto', e.target.checked ? '1' : '0'));
+  el.querySelectorAll('#sCompMB button').forEach(b => b.onclick = () => { ls.set('amx.compMB', b.dataset.v); renderSettings(); });
+  on('sCompBig', 'onclick', () => { const l = tracks.filter(isBigVideo); ask(`¿Comprimir ${l.length} video${l.length === 1 ? '' : 's'} de más de 50 MB a ~${compMB()} MB cada uno? Se reemplazan por la versión ligera.`, 'Comprimir', () => compressTracks(l, 'auto')); });
   on('sComp', 'onclick', () => openComp(tracks.filter(canCompress)));
   on('sAllAud', 'onclick', () => { const l = tracks.filter(canToAudio);
     ask(`¿Pasar tus ${l.length} videos a solo audio? Se quita la imagen del video y te quedas con la canción. Liberas como ${fmtSize(sumSize(l) * 0.88)}. No se puede deshacer.`, 'Pasar a audio', () => convertToAudio(l)); });
@@ -3505,8 +3537,8 @@ async function renderSettings() {
   on('sWifi', 'onchange', e => ls.set('amx.driveWifi', e.target.checked ? '1' : '0'));
   on('sClrIA', 'onclick', () => ask('¿Borrar el motor de IA? Se vuelve a bajar (unos 120 MB) la próxima vez que lo uses.', 'Borrar', async () => { await caches.delete('amx-ia'); toast('Listo'); updateStorage(); renderSettings(); }));
   on('sClrCache', 'onclick', async () => { for (const k of await caches.keys()) if (k !== 'amx-ia') await caches.delete(k); thumbUrls.forEach(u => URL.revokeObjectURL(u)); thumbUrls.clear(); toast('Caché borrada. Se vuelve a guardar sola.'); renderSettings(); });
-  on('sClrDrv', 'onclick', () => ask(`¿Borrar del dispositivo las ${drv.length} canciones y videos que bajaste de Drive? En tu Drive se quedan.`, 'Borrar', async () => { await deleteTracks(drv); toast('Borrado'); renderSettings(); }));
-  on('sClrAll', 'onclick', () => ask(`¿Borrar TODA tu biblioteca (${tracks.length}) de este dispositivo? No se puede deshacer.`, 'Borrar todo', async () => { await deleteTracks(tracks.slice()); toast('Biblioteca vacía'); renderSettings(); }));
+  on('sClrDrv', 'onclick', () => askSure(`¿Borrar del dispositivo las ${drv.length} canciones y videos que bajaste de Drive? En tu Drive se quedan.`, 'Borrar', `¿Estás seguro de que quieres borrar ${drv.length} canciones y videos (${fmtSize(sumSize(drv))})? Para tenerlos otra vez hay que volver a bajarlos.`, async () => { await deleteTracks(drv); toast('Borrado'); renderSettings(); }));
+  on('sClrAll', 'onclick', () => askSure(`¿Borrar TODA tu biblioteca (${tracks.length}) de este dispositivo?`, 'Borrar todo', `¿Estás seguro de que quieres borrar TODO? Son ${tracks.length} canciones y videos y ya no se pueden recuperar.`, async () => { await deleteTracks(tracks.slice()); toast('Biblioteca vacía'); renderSettings(); }));
   el.querySelectorAll('#sTheme button').forEach(b => b.onclick = () => { ls.set('amx.theme', b.dataset.v); applyLook(); renderSettings(); });
   el.querySelectorAll('#sGlass button').forEach(b => b.onclick = () => { ls.set('amx.glass', b.dataset.v); applyLook(); renderSettings(); });
   el.querySelectorAll('#sAccent button').forEach(b => b.onclick = () => { ls.set('amx.accent', b.dataset.i); applyLook(); renderSettings(); });
@@ -3659,7 +3691,9 @@ $('#selAud').onclick = () => { const l = selList().filter(canToAudio);
 $('#selPlay').onclick = () => { const l = view.filter(t => sel.has(t.id)); queue = l; qi = 0; shufflePick = null; play(l[0]); exitSelect(); };
 $('#selRm').onclick = () => { const p = plById(filter.slice(3)); if (!p) return; const n = sel.size; p.ids = p.ids.filter(i => !sel.has(i)); savePl(); exitSelect(); refresh(); toast(`${n} quitad${n === 1 ? 'a' : 'as'} de "${p.name}"`); };
 $('#selDel').onclick = () => { const l = selList();
-  ask(`¿Eliminar ${l.length} ${l.length === 1 ? 'elemento' : 'elementos'} de este dispositivo? No se puede deshacer.`, 'Eliminar', async () => { exitSelect(); await deleteTracks(l); toast(`${l.length} eliminad${l.length === 1 ? 'o' : 'os'}`); }); };
+  const go = async () => { exitSelect(); await deleteTracks(l); toast(`${l.length} eliminad${l.length === 1 ? 'o' : 'os'}`); };
+  const q = `¿Eliminar ${l.length} ${l.length === 1 ? 'elemento' : 'elementos'} de este dispositivo? No se puede deshacer.`;
+  if (l.length >= 10) askSure(q, 'Eliminar', `¿Estás seguro de que quieres borrar ${l.length} canciones y videos (${fmtSize(sumSize(l))})?`, go); else ask(q, 'Eliminar', go, true); };
 // mantener presionado para empezar a seleccionar
 let lpTimer = 0, lpFired = false, lpXY = null;
 spacer.addEventListener('pointerdown', e => { const r = e.target.closest('.row'); if (!r || e.target.closest('.more')) return; lpFired = false; lpXY = [e.clientX, e.clientY];
@@ -3804,34 +3838,94 @@ async function convertToAudio(list) {
 
 
 /* ===================== Comprimir videos (menos calidad, pesan menos) ===================== */
-// Usa el codificador de video del propio celular (WebCodecs) vía mediabunny; el audio se copia tal cual.
+// Usa el codificador de video del propio celular (WebCodecs) vía mediabunny.
+// Calcula el bitrate con la duración para que quede del tamaño pedido en UNA pasada;
+// si el codificador del cel se pasa, lo corrige solo (no hay que comprimir dos veces).
 const COMP = {
+  auto:  {n: () => `Automático · ~${compMB()} MB`, s: 'Lo deja del tamaño que elegiste en Configuración, una sola pasada'},
   media: {h: 720, vb: 1.5e6, n: 'Media · 720p', s: 'Se ve bien en el cel, pesa como la mitad o menos'},
   baja:  {h: 480, vb: 0.7e6, n: 'Ligera · 480p', s: 'Pesa como 4 veces menos, se nota en pantallas grandes'},
 };
+const compMB = () => +ls.get('amx.compMB', '12') || 12;            // tamaño objetivo (10, 12 o 15 MB)
+const compAutoOn = () => ls.get('amx.compAuto', '1') === '1';       // comprimir solos los videos grandes
+const COMP_BIG = 50e6;                                              // "grande" = más de 50 MB
 const canCompress = t => canToAudio(t);
+const isBigVideo = t => canCompress(t) && (t.size || 0) > COMP_BIG;
+let cbrOk = null;
+async function encSupport(MB) {
+  if (cbrOk !== null) return cbrOk;
+  try { cbrOk = !!(await VideoEncoder.isConfigSupported({codec: 'avc1.42001f', width: 854, height: 480, bitrate: 8e5, bitrateMode: 'constant'})).supported; }
+  catch { cbrOk = false; }
+  return cbrOk;
+}
 async function compressFile(file, preset, onProg) {
-  const MB = await loadMB(), P = COMP[preset];
+  const MB = await loadMB(), P = COMP[preset] || COMP.auto;
   if (MB.canEncodeVideo && !(await MB.canEncodeVideo('avc'))) throw Object.assign(new Error('Tu celular no deja comprimir video desde el navegador. Actualiza iOS.'), {fatal: true});
   const input = new MB.Input({source: new MB.BlobSource(file), formats: MB.ALL_FORMATS});
   const vt = await input.getPrimaryVideoTrack(); if (!vt) return null;
-  const h = Math.min(vt.displayHeight || P.h, vt.displayWidth || P.h), big = h > P.h;
+  const at = await input.getPrimaryAudioTrack().catch(() => null);
+  const dur = await input.computeDuration().catch(() => 0) || 0;
+  const vs = await vt.computePacketStats(240).catch(() => null);
+  const as = at ? await at.computePacketStats(240).catch(() => null) : null;
+  const srcVb = vs?.averageBitrate || (dur ? file.size * 8 / dur : 0), fps = vs?.averagePacketRate || 30;
+  let abr = at ? (as?.averageBitrate || 128e3) : 0, audio;
+  // audio muy pesado (más de 192 kbps) → se pasa a AAC 128k; si no, se copia tal cual (rápido)
+  if (at && abr > 192e3 && (!MB.canEncodeAudio || await MB.canEncodeAudio('aac').catch(() => false))) { audio = {codec: 'aac', bitrate: 128e3}; abr = 128e3; }
+  const target = preset === 'auto' ? compMB() * 1e6 : 0;
+  if (target && file.size <= target * 1.15) return null;              // ya pesa poquito
+  let vb, h;
+  if (target && dur) {
+    vb = (target * 8 * 0.96) / dur - abr - 8e3;                        // bits que caben, menos audio y contenedor
+    if (srcVb) vb = Math.min(vb, srcVb * 0.75);
+    vb = Math.max(vb, 180e3);
+    h = vb >= 1.1e6 ? 720 : vb >= 450e3 ? 480 : 360;
+    vb = Math.min(vb, 2.2e6);
+  } else {
+    h = P.h || 720; vb = P.vb || 1.5e6;
+    if (srcVb) vb = Math.max(150e3, Math.min(vb, srcVb * 0.6));       // que siempre baje en una pasada
+  }
+  const cbr = await encSupport(MB);
+  for (let pass = 0; pass < 2; pass++) {
+    const r = await encodeOnce(MB, file, vt, input, {vb: Math.round(vb), h, fps, audio, cbr}, onProg && (p => onProg(pass ? 0.5 + p / 2 : p)));
+    if (!r) return null;
+    // El codificador del cel a veces se pasa del bitrate: si quedó muy arriba del objetivo, se corrige una vez aquí mismo.
+    const goal = target || (dur ? dur * (vb + abr) / 8 : 0);
+    if (pass === 0 && goal && r.size > goal * 1.3 && r.size < file.size * 0.9 && vb > 200e3) {
+      await Files.removeId(r.id, r.store);
+      vb = Math.max(160e3, vb * goal / r.size * 0.92); if (target) h = vb >= 1.1e6 ? 720 : vb >= 450e3 ? 480 : 360;
+      continue;
+    }
+    if (r.size > file.size * 0.9) { await Files.removeId(r.id, r.store); return null; }   // no valió la pena
+    return r;
+  }
+  return null;
+}
+async function encodeOnce(MB, file, vt0, input0, o, onProg) {
+  const input = new MB.Input({source: new MB.BlobSource(file), formats: MB.ALL_FORMATS});
+  const vt = await input.getPrimaryVideoTrack();
+  const h0 = Math.min(vt.displayHeight || o.h, vt.displayWidth || o.h), big = h0 > o.h;
   const id = newId(); let store = 'opfs', target, w = null, dir = null;
   try { dir = await (await navigator.storage.getDirectory()).getDirectoryHandle('media', {create:true}); const fh = await dir.getFileHandle(id, {create:true});
     if (fh.createWritable) { w = await fh.createWritable(); target = new MB.StreamTarget(w, {chunked:true}); } } catch {}
   if (!target) { if (file.size > 400e6) throw new Error('muy grande para comprimir aquí'); target = new MB.BufferTarget(); store = null; }
   const output = new MB.Output({format: new MB.Mp4OutputFormat({fastStart: w ? false : 'in-memory'}), target});
-  const vopt = {codec: 'avc', bitrate: P.vb, forceTranscode: true, keyFrameInterval: 4};
-  if (big) { if ((vt.displayHeight || 0) <= (vt.displayWidth || 0)) vopt.height = P.h; else vopt.width = P.h; }
-  const conv = await MB.Conversion.init({input, output, video: vopt});
-  if (!conv.isValid) { try { await w?.abort?.(); } catch {} await dir?.removeEntry(id).catch(() => {}); throw new Error('no se pudo comprimir este video'); }
+  const vopt = {codec: 'avc', forceTranscode: true, keyFrameInterval: 4,
+    bitrate: o.cbr ? new MB.Quality({bitrate: o.vb, bitrateMode: 'constant'}) : o.vb};
+  if (o.fps > 31) vopt.frameRate = 30;                                  // 60 fps → 30: la mitad de trabajo
+  if (big) { if ((vt.displayHeight || 0) <= (vt.displayWidth || 0)) vopt.height = o.h; else vopt.width = o.h; }
+  const opts = {input, output, video: vopt}; if (o.audio) opts.audio = o.audio;
+  let conv = await MB.Conversion.init(opts);
+  if (!conv.isValid && (o.audio || o.cbr)) {                            // si algo no lo soporta el cel, versión sencilla
+    delete opts.audio; vopt.bitrate = o.vb; conv = await MB.Conversion.init(opts);
+  }
+  const bail = async () => { try { await w?.abort?.(); } catch {} await dir?.removeEntry(id).catch(() => {}); };
+  if (!conv.isValid) { await bail(); throw new Error('no se pudo comprimir este video'); }
   if (onProg) conv.onProgress = onProg;
-  try { await conv.execute(); }
-  catch (e) { try { await w?.abort?.(); } catch {} await dir?.removeEntry(id).catch(() => {}); throw e; }
+  try { await conv.execute(); } catch (e) { await bail(); throw e; }
   let size;
   if (w) { size = (await (await dir.getFileHandle(id)).getFile()).size; }
   else { const buf = output.target.buffer; size = buf.byteLength; store = await Files.save(id, new File([buf], 'v.mp4', {type: 'video/mp4'})); }
-  if (!size || size > file.size * 0.9) { await Files.removeId(id, store); return null; }   // no valió la pena
+  if (!size) { await Files.removeId(id, store); return null; }
   return {id, store, size};
 }
 let compList = [];
@@ -3839,8 +3933,8 @@ function openComp(list) {
   compList = list.filter(canCompress); if (!compList.length) return;
   const tot = sumSize(compList), dur = compList.reduce((s, t) => s + (t.duration || 0), 0);
   $('#compSub').textContent = compList.length === 1 ? `${compList[0].title} · ${fmtSize(tot)}` : `${compList.length} videos · ${fmtSize(tot)}`;
-  $('#compOpts').innerHTML = Object.entries(COMP).map(([k, P]) => { const est = dur ? Math.min(tot, dur * (P.vb + 160e3) / 8) : 0;
-    return `<button class="opt" data-p="${k}"><span>${P.n}<small>${P.s}${est ? ` · queda en ~${fmtSize(est)}` : ''}</small></span><span class="val">›</span></button>`; }).join('');
+  $('#compOpts').innerHTML = Object.entries(COMP).map(([k, P]) => { const est = k === 'auto' ? compList.reduce((s, t) => s + Math.min(t.size || 0, compMB() * 1e6), 0) : dur ? Math.min(tot, dur * (P.vb + 160e3) / 8) : 0;
+    return `<button class="opt" data-p="${k}"><span>${typeof P.n === 'function' ? P.n() : P.n}${k === 'auto' ? ' <b style="color:var(--accent);font-size:12px">Recomendado</b>' : ''}<small>${P.s}${est ? ` · queda en ~${fmtSize(est)}` : ''}</small></span><span class="val">›</span></button>`; }).join('');
   closeSheets(); openSheet('#compSheet');
 }
 $('#compOpts').onclick = e => { const b = e.target.closest('[data-p]'); if (!b) return; closeSheets(); compressTracks(compList, b.dataset.p); };
