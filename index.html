@@ -1695,6 +1695,8 @@ function initFX() {
     for (const el of [$('#audioA'), $('#audioB')]) { const g = ctx.createGain(); g.gain.value = el === audio ? 1 : 0; const n = ctx.createGain();
       ctx.createMediaElementSource(el).connect(g); g.connect(n); n.connect(bass); gains.set(el, g); norms.set(el, n); }
     Object.assign(FX, {ctx, bass, mid, high, master, an, gains, norms, lim, on:true});
+    // Si el sistema suspende el audio (pantalla bloqueada, llamada…) mientras suena, lo reanudamos.
+    ctx.onstatechange = () => { if (ctx.state !== 'running' && ctx.state !== 'closed' && current && !audio.paused) ctx.resume().catch(() => {}); };
     setLimiter(); applyNorm(audio, current);
     applyEQ(); $('#vis').hidden = false; visLoop();
   } catch (e) { console.warn('FX', e); }
@@ -1772,16 +1774,17 @@ function syncVideo(force) {
 }
 video.addEventListener('loadedmetadata', () => syncVideo(true));
 
-async function play(t) {
+async function play(t, seamless) {
   finishFade();
-  audio.pause(); detachVideo();
+  if (!seamless) audio.pause();
+  detachVideo();
   vzStopPreview();
   current = t;
   const u = await urlsFor(t).catch(() => null);
   if (!u) { toast('No encontré el archivo'); return; }
   revokeU(cur); cur = u;
   audio.volume = 1; audio.src = u.a;
-  initFX(); FX.ctx?.resume(); setGain(audio, 1); setGain(spare, 0); applyNorm(audio, t);
+  initFX(); FX.ctx?.resume().catch(() => {}); setGain(audio, 1); setGain(spare, 0); applyNorm(audio, t);
   if (current.startAt > 0.05) audio.currentTime = current.startAt;
   try { await audio.play(); } catch (e) { console.warn(e); }
   afterTrackChange();
@@ -1808,7 +1811,7 @@ const peekNext = () => { const i = peekNextIndex(); return i >= 0 ? queue[i] : n
 function advance() { const i = peekNextIndex(); if (upNext.length) upNext.shift(); shufflePick = null; qi = i; return queue[i]; }
 function next(auto) {
   if (auto && repeat) { audio.currentTime = 0; return audio.play(); }
-  const t = advance(); if (t) play(t);
+  const t = advance(); if (t) play(t, auto);
 }
 function prev() { if (audio.currentTime > 4) { audio.currentTime = 0; return; } if (!queue.length) return; qi = (qi - 1 + queue.length) % queue.length; shufflePick = null; play(queue[qi]); }
 function setMode(m) {
@@ -1824,50 +1827,75 @@ const CURVE_N = 256;
 const curveIn = new Float32Array(CURVE_N).map((_, i) => Math.sin(i / (CURVE_N - 1) * Math.PI / 2));
 const curveOut = new Float32Array(CURVE_N).map((_, i) => Math.cos(i / (CURVE_N - 1) * Math.PI / 2));
 function clearPre() { if (pre) { revokeU(pre.u); pre = null; } if (!fade) { spare.pause(); spare.removeAttribute('src'); spare.load(); } }
+let preBusy = false;
 async function preloadNext() {
-  if (fade || !current || !autoMix || !canVolume || queue.length < 2) return;
+  if (fade || preBusy || !current || !autoMix || !canVolume || queue.length < 2) return;
   const nt = peekNext(); if (!nt || nt === current || pre?.id === nt.id) return;
-  const u = await urlsFor(nt).catch(() => null); if (!u || fade) { revokeU(u); return; }
+  preBusy = true;
+  const u = await urlsFor(nt).catch(() => null); preBusy = false;
+  if (!u || fade || peekNext() !== nt) { revokeU(u); return; }
   clearPre();
   pre = {id: nt.id, u};
   spare.preload = 'auto'; spare.src = u.a; setGain(spare, 0); applyNorm(spare, nt); spare.volume = FX.on ? 1 : 0;
   spare.load();
   spare.addEventListener('loadedmetadata', () => { if (pre?.id === nt.id) spare.currentTime = nt.startAt > 0.05 ? nt.startAt : 0; }, {once:true});
 }
+/* Con la pantalla bloqueada el navegador frena los temporizadores (setTimeout/setInterval pueden tardar
+   hasta un minuto) y no carga audio de antemano. Por eso el fundido no espera a ningún temporizador:
+   las curvas van en el reloj de audio, el avance se revisa también en cada 'timeupdate' y, si algo se
+   cruza (la canción terminó mientras preparábamos la siguiente), se cancela limpio en vez de sonar doble. */
+let fadeSeq = 0;
+const trackEnd = (el, t) => { const d = el.duration; return t?.effDur && isFinite(d) && t.effDur < d ? t.effDur : d; };
 async function crossfade(manual) {
   if (fade || !current || queue.length < 2) return;
   const nt = peekNext(); if (!nt || nt === current) return;
-  if (!canVolume || !fadeDur || (document.hidden && isIOS)) { advance(); clearPre(); return play(nt); }
-  const dur = fadeDur;
-  fade = {pending:true};
-  mixing(true); toast(`Mezclando → ${nt.title}`, dur*1000);
+  if (!canVolume || !fadeDur) { advance(); clearPre(); return play(nt, !manual); }
+  const id = ++fadeSeq, live = () => fade?.id === id, ot = current, old0 = audio;
+  fade = {pending:true, id};
+  mixing(true);
   if (pre?.id !== nt.id) {
     const u = await urlsFor(nt).catch(() => null);
-    if (!u || !fade) { revokeU(u); fade = null; mixing(false); return; }
+    if (!u || !live()) { revokeU(u); if (live()) { fade = null; mixing(false); } return; }
     if (pre) revokeU(pre.u);
     pre = {id: nt.id, u};
-    spare.src = u.a;
-    await new Promise(r => { spare.addEventListener('canplay', r, {once:true}); setTimeout(r, 4000); });
-    if (nt.startAt > 0.05) spare.currentTime = nt.startAt;
+    spare.src = u.a;   // sin esperar 'canplay': en segundo plano nunca llega hasta darle play
   }
-  initFX(); FX.ctx?.resume();
+  if (nt.startAt > 0.05 && Math.abs(spare.currentTime - nt.startAt) > 0.3) { try { spare.currentTime = nt.startAt; } catch {} }
+  initFX(); FX.ctx?.resume().catch(() => {});
   setGain(spare, 0); applyNorm(spare, nt); spare.volume = FX.on ? 1 : 0;
   try { await spare.play(); }
-  catch (e) { console.warn('fundido', e); clearPre(); fade = null; mixing(false);
-    if (manual) { advance(); play(nt); } return; }
+  catch (e) { console.warn('fundido', e);
+    if (!live()) return;
+    fade = null; mixing(false); clearPre();
+    if (manual || document.hidden) { advance(); play(nt, !manual); }   // no se pudo mezclar: al menos pasa a la siguiente
+    return; }
+  if (!live() || audio !== old0) {   // mientras arrancaba, la canción terminó y ya se pasó sola
+    if (!fade && pre?.id === nt.id) clearPre(); else if (spare !== audio) spare.pause();
+    return; }
   advance();
   const old = audio, oldU = cur;
   audio = spare; spare = old; current = nt; cur = pre.u; pre = null;
-  fade = {old, oldU, t0:performance.now(), dur};
+  // Si arrancamos tarde (el celular tardó en avisar), el fundido dura lo que le queda a la canción.
+  const left = trackEnd(old, ot) - old.currentTime;
+  const dur = manual || !(left > 0) ? fadeDur : Math.max(0.5, Math.min(fadeDur, left));
+  toast(`Mezclando → ${nt.title}`, dur * 1000);
+  fade = {id, old, oldU, t0:performance.now(), dur};
   if (FX.on) {
     const t = FX.ctx.currentTime + 0.02, gIn = FX.gains.get(audio).gain, gOut = FX.gains.get(old).gain;
     gIn.cancelScheduledValues(0); gOut.cancelScheduledValues(0);
     gIn.setValueAtTime(0, t); gOut.setValueAtTime(gOut.value || 1, t);
     gIn.setValueCurveAtTime(curveIn, t, dur); gOut.setValueCurveAtTime(curveOut, t, dur);
+    fade.ctxEnd = t + dur;
     fade.timer = setTimeout(finishFade, dur * 1000 + 300);
   } else fade.timer = setInterval(stepFade, 30);
   old.addEventListener('ended', () => { if (fade?.old === old) finishFade(); }, {once:true});
   afterTrackChange();
+}
+// Respaldo para cuando los temporizadores van frenados (pantalla bloqueada): lo llama cada 'timeupdate'.
+function tickFade() {
+  if (!fade?.old) return;
+  if (FX.on && fade.ctxEnd) { if (FX.ctx.currentTime >= fade.ctxEnd + 0.1) finishFade(); }
+  else stepFade();
 }
 function mixing(on) { $('#mixBtn').classList.toggle('mixing', on); $('#lcdMix').classList.toggle('mixing', on); }
 function stepFade() {
@@ -1893,9 +1921,12 @@ for (const el of [$('#audioA'), $('#audioB')]) {
   el.addEventListener('play', e => { if (!isCur(e)) return; if (video.getAttribute('src') && !document.hidden) { syncVideo(true); video.play().catch(()=>{}); } updateUI(); partyUI(); if ('mediaSession' in navigator) navigator.mediaSession.playbackState = 'playing'; });
   el.addEventListener('pause', e => { if (!isCur(e)) return; video.pause(); updateUI(); partyUI(); if ('mediaSession' in navigator) navigator.mediaSession.playbackState = 'paused'; });
   el.addEventListener('seeked', e => { if (!isCur(e)) return; syncVideo(true); if (LY.on) syncLyrics(true); });
-  el.addEventListener('ended', e => { if (!isCur(e)) return; if (sleep.mode === 'end') { sleep.mode = '0'; return; } next(true); });
+  el.addEventListener('ended', e => { if (!isCur(e)) return;
+    if (fade?.pending) { fade = null; mixing(false); }   // el fundido no alcanzó a arrancar: se cancela y pasa normal
+    if (sleep.mode === 'end') { sleep.mode = '0'; return; } next(true); });
   el.addEventListener('loadedmetadata', e => { if (isCur(e) && current && !current.duration && isFinite(audio.duration)) { current.duration = audio.duration; saveTrack(current); } });
   el.addEventListener('timeupdate', e => {
+    if (fade?.old) tickFade();
     if (!isCur(e)) return;
     const m = audio, p = m.duration ? m.currentTime / m.duration : 0;
     if (!seeking) for (const s of [$('#seek'), $('#lcdSeek')]) { s.value = p * 1000; s.style.setProperty('--p', p*100 + '%'); }
@@ -1907,14 +1938,20 @@ for (const el of [$('#audioA'), $('#audioB')]) {
       try { navigator.mediaSession.setPositionState({duration:m.duration, position:Math.min(m.currentTime, m.duration), playbackRate:m.playbackRate}); } catch {}
     }
     if (autoMix && !repeat && !fade && !m.paused && m.duration && current && sleep.mode !== 'end') {
-      const end = current.effDur && current.effDur < m.duration ? current.effDur : m.duration;
+      const end = trackEnd(m, current);
       if (fadeDur > 0 && canVolume ? m.currentTime >= end - fadeDur : m.currentTime >= end - 0.25) crossfade(false);
+      // la siguiente se prepara aquí y no con un temporizador, que con la pantalla bloqueada se frena
+      else if (canVolume && fadeDur > 0 && m.currentTime >= end - fadeDur - 30 && pre?.id !== peekNext()?.id) preloadNext();
     }
   });
 }
 document.addEventListener('visibilitychange', () => {
   if (document.hidden) { if (!document.pictureInPictureElement) video.pause(); }
-  else if (!audio.paused && video.getAttribute('src')) { syncVideo(true); video.play().catch(()=>{}); }
+  else {
+    if (FX.ctx && FX.ctx.state !== 'running' && current && !audio.paused) FX.ctx.resume().catch(() => {});
+    if (fade?.old) tickFade();
+    if (!audio.paused && video.getAttribute('src')) { syncVideo(true); video.play().catch(()=>{}); }
+  }
 });
 
 let seeking = false;
