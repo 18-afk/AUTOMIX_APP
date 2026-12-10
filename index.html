@@ -339,9 +339,42 @@ input[type=range]:disabled{opacity:.4}
 .modecard{padding:12px 6px;border-radius:12px;background:var(--bg3);display:flex;flex-direction:column;align-items:center;gap:4px;font-size:13px;font-weight:600}
 .modecard span{font-size:24px}
 .modecard.on{box-shadow:inset 0 0 0 2px var(--accent);background:var(--accent-soft)}
-.band{display:flex;align-items:center;gap:12px;margin:12px 4px}
-.band label{width:48px;font-size:14px;font-weight:600;color:var(--ink2)}
-.band output{width:52px;text-align:right;font-size:14px;font-weight:600;font-variant-numeric:tabular-nums}
+.eqhead{display:flex;align-items:center;gap:10px;margin:2px 4px 10px}
+.eqhead h3{margin:0;flex:1}
+.eqhead .eqname{font-size:13px;font-weight:600;color:var(--ink2);max-width:46%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.eqgraph{position:relative;border-radius:20px;overflow:hidden;margin:0 0 6px;
+  background:radial-gradient(120% 90% at 50% 0%,var(--accent-soft),transparent 70%),linear-gradient(180deg,rgba(20,20,24,.9),rgba(8,8,10,.94));
+  box-shadow:inset 0 0 0 .5px rgba(255,255,255,.12),inset 0 1px 0 rgba(255,255,255,.14),0 10px 30px rgba(0,0,0,.25)}
+.eqgraph canvas{display:block;width:100%;height:210px;touch-action:none;cursor:ns-resize}
+.eqgraph .bub{position:absolute;top:8px;left:50%;transform:translateX(-50%);padding:4px 10px;border-radius:999px;font-size:12px;font-weight:700;color:#fff;
+  background:rgba(255,255,255,.14);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);opacity:0;transition:opacity .2s;pointer-events:none;font-variant-numeric:tabular-nums}
+.eqgraph .bub.show{opacity:1}
+.eqgraph.off canvas{opacity:.45;filter:saturate(0)}
+.eqfreqs{display:grid;grid-template-columns:repeat(10,1fr);text-align:center;font-size:11px;font-weight:600;color:var(--ink2);margin:6px 0 2px;font-variant-numeric:tabular-nums}
+.eqfreqs b{display:block;font-size:11px;color:var(--ink);font-weight:600}
+.eqhint{font-size:12px;color:var(--ink3);text-align:center;margin:2px 0 12px}
+.eqsec{font-size:13px;font-weight:600;color:var(--ink2);margin:14px 4px 8px;text-transform:uppercase;letter-spacing:.02em}
+.spk{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+.spkcard{position:relative;text-align:left;padding:11px 10px;border-radius:16px;background:var(--bg3);display:flex;gap:10px;align-items:center;box-shadow:inset 0 0 0 .5px var(--glass-line)}
+.spkcard svg{width:28px;height:28px;flex:none;color:var(--ink2);fill:none!important}
+.spkcard svg .d{fill:currentColor}
+.spkcard b{display:block;font-size:14px;letter-spacing:-.01em}
+.spkcard small{display:block;font-size:12px;color:var(--ink2);line-height:1.25}
+.spkcard.on{box-shadow:inset 0 0 0 2px var(--accent);background:var(--accent-soft)}
+.spkcard.on svg{color:var(--accent)}
+.eqchips{display:flex;flex-wrap:wrap;gap:8px}
+.eqchips .chip{background:var(--bg3);box-shadow:inset 0 0 0 .5px var(--glass-line)}
+.eqchips .chip.on{background:var(--accent);color:#fff;box-shadow:none}
+.eqchips .chip.add{color:var(--accent)}
+.eqmine{display:flex;gap:8px;margin-top:8px}
+.eqmine button{flex:1;height:36px;border-radius:10px;background:var(--fill);font-size:14px;font-weight:600}
+.eqmine button.danger{color:#ff3b30}
+.eqmine button:disabled{opacity:.4}
+.eqtip{font-size:13px;color:var(--ink2);background:var(--accent-soft);border-radius:12px;padding:10px 12px;margin-top:10px}
+.eqtip b{color:var(--ink)}
+.eqopt{display:flex;align-items:center;gap:12px;background:var(--bg3);border-radius:12px;padding:11px 14px;margin-top:8px}
+.eqopt span{flex:1;font-size:15px}
+.eqopt small{display:block;font-size:12px;color:var(--ink2)}
 .note{font-size:14px;color:var(--ink2);background:var(--bg3);padding:12px 14px;border-radius:12px;margin-top:8px}
 .btnrow{display:flex;gap:8px;margin-top:16px}
 .btn{flex:1;height:48px;border-radius:12px;background:var(--fill);font-weight:600}
@@ -930,14 +963,23 @@ body.selmode .listwrap{padding-bottom:calc(140px + var(--safe-b))}
 </div></div>
 
 <div class="sheet" id="eqSheet"><div class="box">
-  <h3>Modo</h3>
-  <div class="modes" id="modes"></div>
-  <h3>Ecualizador</h3>
-  <div class="band"><label>Bass</label><input type="range" class="accentrange" id="eqBass" min="-12" max="12" step="1" value="0"><output id="eqBassV">0 dB</output></div>
-  <div class="band"><label>Mid</label><input type="range" class="accentrange" id="eqMid" min="-12" max="12" step="1" value="0"><output id="eqMidV">0 dB</output></div>
-  <div class="band"><label>High</label><input type="range" class="accentrange" id="eqHigh" min="-12" max="12" step="1" value="0"><output id="eqHighV">0 dB</output></div>
+  <div class="eqhead"><h3>Ecualizador</h3><span class="eqname" id="eqName">Plano</span><input type="checkbox" class="tgl" id="eqOn" checked aria-label="Ecualizador prendido"></div>
+  <div class="eqgraph" id="eqGraph"><canvas id="eqCv" aria-label="Curva del ecualizador. Arrastra arriba o abajo en cada banda."></canvas><div class="bub" id="eqBub"></div></div>
+  <div class="eqfreqs" id="eqFreqs"></div>
+  <div class="eqhint">Arrastra cada banda hacia arriba o abajo · doble toque la regresa a 0</div>
   <div class="note" id="eqNote" hidden></div>
-  <div class="btnrow"><button class="btn" id="eqReset">Restablecer</button><button class="btn primary" id="eqDone">Listo</button></div>
+  <div class="eqsec">Para tus bocinas</div>
+  <div class="spk" id="eqSpk"></div>
+  <div class="eqtip" id="eqTip" hidden></div>
+  <div class="eqsec">Estilos</div>
+  <div class="eqchips" id="eqStyles"></div>
+  <div class="eqsec">Mis ajustes</div>
+  <div class="eqchips" id="eqMine"></div>
+  <div class="eqmine" id="eqMineAct" hidden><button id="eqMineUpd">Guardar cambios</button><button id="eqMineRen">Renombrar</button><button class="danger" id="eqMineDel">Borrar</button></div>
+  <label class="eqopt"><span>Cuidar la bocina<small>Corta los sub-graves que la bocina no puede dar (abajo de 38 Hz). Suena más limpio y no truena a todo volumen.</small></span><input type="checkbox" class="tgl" id="eqGuard"></label>
+  <div class="eqsec">Modo de mezcla</div>
+  <div class="modes" id="modes"></div>
+  <div class="btnrow"><button class="btn" id="eqReset">Plano</button><button class="btn primary" id="eqDone">Listo</button></div>
 </div></div>
 
 <div class="sheet" id="pickSheet"><div class="box">
@@ -1674,41 +1716,119 @@ $('#side').addEventListener('click', e => { const b = e.target.closest('.navi[da
 function refreshAll() { if (page === 'lib') refresh(); else if (page === 'home') renderHome(); else if (page === 'search') renderSearch(); }
 
 /* =========================== Efectos: EQ + volumen + visualizador =========================== */
-const FX = { ctx:null, bass:null, mid:null, high:null, master:null, an:null, gains:null, on:false };
-const EQ_KEY = 'amx.eq';
-let eqVals = (() => { try { return JSON.parse(ls.get(EQ_KEY, '') || '{"bass":0,"mid":0,"high":0,"mode":null}'); } catch { return {bass:0, mid:0, high:0, mode:null}; } })();
+const FX = { ctx:null, bands:[], hp:null, pre:null, master:null, an:null, an2:null, gains:null, on:false };
 const iosFX = isIOS && ls.get('amx.iosfx', '0') === '1';
 const fxAllowed = () => (!isIOS || iosFX) && !!(window.AudioContext || window.webkitAudioContext);
 if (iosFX) try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch {}
+/* ---- Ecualizador de 10 bandas ----
+   eqVals = { g:[10 dB], on, guard (corte de sub-graves), preset ('s:'/'t:'/'u:' + id), base (último preset elegido), mode (modo de mezcla) } */
+const EQ_KEY = 'amx.eq', EQ_USER = 'amx.eqUser', EQ_GUARD_HZ = 38, EQ_Q = 1.4, EQ_FS = 48000;
+const EQF = [32, 64, 125, 250, 500, 1000, 2000, 4000, 8000, 16000], EQL = ['32', '64', '125', '250', '500', '1k', '2k', '4k', '8k', '16k'];
+const z10 = () => EQF.map(() => 0);
+const clampDb = x => Math.max(-12, Math.min(12, Math.round((+x || 0) * 2) / 2));
+// Ecualizador viejo de 3 perillas (bass/mid/high) → 10 bandas
+function from3(b, m, h) { const W = [[.7,1,.8,.4,.1,0,0,0,0,0],[0,0,0,.2,.6,1,.8,.4,0,0],[0,0,0,0,0,0,.2,.6,.9,1]];
+  return EQF.map((_, i) => clampDb(b*W[0][i] + m*W[1][i] + h*W[2][i])); }
+let eqVals = (() => { let v = null; try { v = JSON.parse(ls.get(EQ_KEY, '') || 'null'); } catch {} v = v || {};
+  const old = !Array.isArray(v.g) || v.g.length !== 10, g = old ? ('bass' in v ? from3(+v.bass||0, +v.mid||0, +v.high||0) : z10()) : v.g.map(clampDb);
+  return {g, on: v.on !== false, guard: !!v.guard, preset: old ? (g.some(x => x) ? null : 't:flat') : (v.preset ?? null), base: v.base ?? null, mode: v.mode ?? null}; })();
+let eqUser = (() => { try { const a = JSON.parse(ls.get(EQ_USER, '[]')); return Array.isArray(a) ? a.filter(p => p && Array.isArray(p.g)) : []; } catch { return []; } })();
+const saveEqUser = () => ls.set(EQ_USER, JSON.stringify(eqUser));
+
+/* Presets para las bocinas del usuario.
+   Hytune S1: PA de 200 W, woofer de 8" + 3 medios-agudos, 42 Hz–20 kHz. Mucho cuerpo en 200–500 Hz (suena "encajonado" a volumen),
+   los medios-agudos no tienen tanto aire arriba de 10 kHz y abajo de ~40 Hz el woofer solo se esfuerza.
+   Halo 200: bocina de fiesta de 120 W, 3 vías, ya viene con mucho bajo (SoundPulse); se le quita retumbe en 250 Hz y se le da brillo. */
+const EQ_SPK = {
+  hytune:    {n:'Hytune S1',        d:'En casa · bajo con golpe y voces claras', ic:1, g:[0, 3, 1.5, -2, -1.5, 0, 1, 2, 3, 4], guard:1},
+  hytuneOut: {n:'Hytune S1 afuera', d:'Patio, calle o fiesta · más pegada',      ic:1, g:[1, 5, 3, -1, -2, 0, 1.5, 3, 3.5, 4], guard:1},
+  halo:      {n:'Halo 200',         d:'En casa · bajo firme, sin retumbar',      ic:2, g:[-1, 1.5, .5, -2.5, -1.5, 0, 1, 2, 2.5, 3], guard:1},
+  haloOut:   {n:'Halo 200 afuera',  d:'Fiesta · más bajo y más brillo',           ic:2, g:[0, 3.5, 2, -1.5, -1.5, 0, 1, 2.5, 3, 3], guard:1},
+};
+const EQ_STY = {
+  flat:      {n:'Plano',            g:z10()},
+  night:     {n:'Volumen bajo',     g:[2, 5, 3, 0, -1, 0, 0, 1.5, 3, 3.5]},
+  bass:      {n:'Bajo profundo',    g:[3, 5, 4, 1, -1, 0, 0, 0, 1, 1]},
+  vocal:     {n:'Voces claras',     g:[-2, -1, 0, -1, 0, 2, 3.5, 3, 1, 0]},
+  regional:  {n:'Banda / Regional', g:[1, 3, 2, 0, 1, 2, 2, 1, 1, 1]},
+  reggaeton: {n:'Reggaetón',        g:[2, 5, 3, -1, -2, 0, 1, 2, 2, 2]},
+  cumbia:    {n:'Cumbia',           g:[1, 3, 2, 0, 0, 1, 2, 2, 2, 1]},
+  rock:      {n:'Rock',             g:[2, 3, 1, -1, -1, 0, 2, 3, 3, 2]},
+  edm:       {n:'Electrónica',      g:[4, 5, 2, 0, -2, -1, 0, 2, 4, 4]},
+  acoustic:  {n:'Acústico',         g:[0, 1, 1, 0, 0, 1, 2, 2, 2, 1]},
+};
+const SPK_IC = ['', '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="5" y="2.5" width="14" height="19" rx="3"/><circle cx="12" cy="14.6" r="3.8"/><circle class="d" cx="12" cy="14.6" r="1.2"/><circle cx="12" cy="7" r="1.6"/></svg>',
+  '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3.5" y="3" width="17" height="18" rx="5"/><circle cx="12" cy="12" r="5.2"/><circle cx="12" cy="12" r="2"/><path d="M7 5.8h10" stroke-linecap="round"/></svg>'];
+function eqPresetObj(id) { if (!id) return null; const k = id[0], x = id.slice(2);
+  return k === 's' ? EQ_SPK[x] : k === 't' ? EQ_STY[x] : k === 'u' ? eqUser.find(p => p.id === x) : null; }
+function eqLabel() {
+  if (!eqVals.on) return 'Apagado';
+  const p = eqPresetObj(eqVals.preset); if (p) return p.n;
+  const b = eqPresetObj(eqVals.base); if (b && eqVals.base !== 't:flat') return b.n + ' (editado)';
+  if (eqVals.mode && MODES[eqVals.mode]) return MODES[eqVals.mode].n;
+  return eqVals.g.some(x => x) ? 'Personalizado' : 'Plano';
+}
+
+/* Respuesta de cada filtro (mismas fórmulas que usa Web Audio) para dibujar la curva y calcular el pre-amp. */
+function bq(type, f0, dB, Q) {
+  const A = 10 ** (dB / 40), w = 2 * Math.PI * f0 / EQ_FS, c = Math.cos(w), sn = Math.sin(w); let b0, b1, b2, a0, a1, a2;
+  if (type === 'peaking') { const al = sn / (2 * Q); b0 = 1 + al * A; b1 = -2 * c; b2 = 1 - al * A; a0 = 1 + al / A; a1 = -2 * c; a2 = 1 - al / A; }
+  else if (type === 'highshelf') { const sA = 2 * Math.sqrt(A) * sn / 2 * Math.SQRT2;
+    b0 = A * ((A + 1) + (A - 1) * c + sA); b1 = -2 * A * ((A - 1) + (A + 1) * c); b2 = A * ((A + 1) + (A - 1) * c - sA);
+    a0 = (A + 1) - (A - 1) * c + sA; a1 = 2 * ((A - 1) - (A + 1) * c); a2 = (A + 1) - (A - 1) * c - sA; }
+  else { const al = sn / (2 * Q); b0 = (1 + c) / 2; b1 = -(1 + c); b2 = (1 + c) / 2; a0 = 1 + al; a1 = -2 * c; a2 = 1 - al; }
+  return f => { const W = 2 * Math.PI * f / EQ_FS, c1 = Math.cos(W), s1 = Math.sin(W), c2 = Math.cos(2 * W), s2 = Math.sin(2 * W);
+    const nr = b0 + b1 * c1 + b2 * c2, ni = -(b1 * s1 + b2 * s2), dr = a0 + a1 * c1 + a2 * c2, di = -(a1 * s1 + a2 * s2);
+    return 10 * Math.log10((nr * nr + ni * ni) / (dr * dr + di * di)); };
+}
+const bandType = i => i === 9 ? 'highshelf' : 'peaking', bandFreq = i => i === 9 ? 11000 : EQF[i];
+const EQ_OCT = Math.log2(16000 / 32) / 9, EQ_FLO = 32 / 2 ** (EQ_OCT / 2), EQ_FHI = 16000 * 2 ** (EQ_OCT / 2);
+const EQ_GRID = Array.from({length: 161}, (_, i) => EQ_FLO * (EQ_FHI / EQ_FLO) ** (i / 160));
+function eqCurve(g, guard) {
+  const fs = g.map((v, i) => v ? bq(bandType(i), bandFreq(i), v, EQ_Q) : null).filter(Boolean);
+  if (guard) fs.push(bq('highpass', EQ_GUARD_HZ, 0, Math.SQRT1_2));
+  return EQ_GRID.map(f => fs.reduce((s, fn) => s + fn(f), 0));
+}
+const eqEff = () => eqVals.on ? {g: eqVals.g, guard: eqVals.guard} : {g: z10(), guard: false};
+let eqBoost = 0, eqDirty = true, eqRaf = 0, eqDrag = null;
+
 function initFX() {
   if (FX.on || !fxAllowed()) return FX.on;
   try {
     const ctx = new (window.AudioContext || window.webkitAudioContext)();
-    const bass = ctx.createBiquadFilter(); bass.type = 'lowshelf'; bass.frequency.value = 200;
-    const mid = ctx.createBiquadFilter(); mid.type = 'peaking'; mid.frequency.value = 1500; mid.Q.value = 1;
-    const high = ctx.createBiquadFilter(); high.type = 'highshelf'; high.frequency.value = 6000;
+    const hp = ctx.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 10; hp.Q.value = -3.01;   // Q en dB → Butterworth
+    const pre = ctx.createGain();
+    const bands = EQF.map((_, i) => { const b = ctx.createBiquadFilter(); b.type = bandType(i); b.frequency.value = bandFreq(i);
+      if (b.type === 'peaking') b.Q.value = EQ_Q; b.gain.value = 0; return b; });
     const master = ctx.createGain(); master.gain.value = volume;
     const lim = ctx.createDynamicsCompressor(); lim.knee.value = 0; lim.attack.value = 0.003; lim.release.value = 0.25;
+    const an2 = ctx.createAnalyser(); an2.fftSize = 4096; an2.smoothingTimeConstant = .82; an2.minDecibels = -96; an2.maxDecibels = -18;
     const an = ctx.createAnalyser(); an.fftSize = 64;
-    bass.connect(mid); mid.connect(high); high.connect(lim); lim.connect(master); master.connect(an); an.connect(ctx.destination);
+    hp.connect(pre); pre.connect(bands[0]); for (let i = 1; i < bands.length; i++) bands[i - 1].connect(bands[i]);
+    bands[bands.length - 1].connect(lim); lim.connect(master); master.connect(an2); an2.connect(an); an.connect(ctx.destination);
     const gains = new Map(), norms = new Map();
     for (const el of [$('#audioA'), $('#audioB')]) { const g = ctx.createGain(); g.gain.value = el === audio ? 1 : 0; const n = ctx.createGain();
-      ctx.createMediaElementSource(el).connect(g); g.connect(n); n.connect(bass); gains.set(el, g); norms.set(el, n); }
-    Object.assign(FX, {ctx, bass, mid, high, master, an, gains, norms, lim, on:true});
+      ctx.createMediaElementSource(el).connect(g); g.connect(n); n.connect(hp); gains.set(el, g); norms.set(el, n); }
+    Object.assign(FX, {ctx, bands, hp, pre, master, an, an2, gains, norms, lim, on:true});
     // Si el sistema suspende el audio (pantalla bloqueada, llamada…) mientras suena, lo reanudamos.
     ctx.onstatechange = () => { if (ctx.state !== 'running' && ctx.state !== 'closed' && current && !audio.paused) ctx.resume().catch(() => {}); };
-    setLimiter(); applyNorm(audio, current);
+    applyNorm(audio, current);
     applyEQ(); $('#vis').hidden = false; visLoop();
   } catch (e) { console.warn('FX', e); }
   return FX.on;
 }
-function setLimiter() { if (!FX.lim) return; FX.lim.threshold.value = normOn ? -1.5 : 0; FX.lim.ratio.value = normOn ? 20 : 1; }
-const eqEl = k => $('#eq' + k[0].toUpperCase() + k.slice(1));
-function applyEQ() {
-  for (const k of ['bass','mid','high']) { const v = eqVals[k]; eqEl(k).value = v; eqEl(k).style.setProperty('--p', (v+12)/24*100 + '%');
-    $('#eq'+k[0].toUpperCase()+k.slice(1)+'V').textContent = (v>0?'+':'') + v + ' dB'; if (FX.on) FX[k].gain.value = v; }
-  ls.set(EQ_KEY, JSON.stringify(eqVals));
-  $$('.modecard').forEach(c => c.classList.toggle('on', c.dataset.m === eqVals.mode));
+// Limitador: con normalización o cuando el EQ sube algo, para que nunca truene.
+function setLimiter() { if (!FX.lim) return; const on = normOn || eqBoost > .5; FX.lim.threshold.value = on ? -1.5 : 0; FX.lim.ratio.value = on ? 20 : 1; }
+function applyEQ(save = true) {
+  const {g, guard} = eqEff(), curve = eqCurve(g, guard);
+  eqBoost = Math.max(0, ...curve.filter((_, i) => EQ_GRID[i] > 30 && EQ_GRID[i] < 18000));
+  const pre = -eqBoost * .85;   // pre-amp automático: baja lo que sube el EQ para no saturar
+  if (FX.on) { const t = FX.ctx.currentTime;
+    FX.bands.forEach((b, i) => b.gain.setTargetAtTime(g[i], t, .03));
+    FX.hp.frequency.setTargetAtTime(guard ? EQ_GUARD_HZ : 10, t, .03);
+    FX.pre.gain.setTargetAtTime(10 ** (pre / 20), t, .03); setLimiter(); }
+  if (save) ls.set(EQ_KEY, JSON.stringify(eqVals));
+  eqUI();
 }
 function setVolume(v) {
   volume = v; ls.set('amx.vol', Math.round(v * 100));
@@ -1737,16 +1857,131 @@ const MODES = {
 $('#modes').innerHTML = Object.entries(MODES).map(([k, m]) => `<button class="modecard" data-m="${k}"><span>${m.e}</span>${m.n}</button>`).join('');
 $('#modes').addEventListener('click', e => {
   const c = e.target.closest('.modecard'); if (!c) return; const m = MODES[c.dataset.m];
-  if (eqVals.mode === c.dataset.m) { eqVals = {bass:0, mid:0, high:0, mode:null}; applyEQ(); return toast('Modo desactivado'); }
-  eqVals = {bass:m.bass, mid:m.mid, high:m.high, mode:c.dataset.m};
+  if (eqVals.mode === c.dataset.m) { Object.assign(eqVals, {g: z10(), mode: null, preset: 't:flat', base: null}); applyEQ(); return toast('Modo desactivado'); }
+  Object.assign(eqVals, {g: from3(m.bass, m.mid, m.high), mode: c.dataset.m, preset: null, base: null, on: true});
   setFade(m.fade); initFX(); applyEQ();
   toast(`Modo ${m.n}` + (fxAllowed() ? '' : ' (solo fundido en iPhone)'));
 });
-for (const k of ['bass','mid','high']) eqEl(k).addEventListener('input', e => { eqVals[k] = +e.target.value; eqVals.mode = null; initFX(); applyEQ(); });
-$('#eqReset').onclick = () => { eqVals = {bass:0, mid:0, high:0, mode:null}; applyEQ(); };
+
+/* ---- Pantalla del ecualizador ---- */
+function eqRenderLists() {
+  $('#eqSpk').innerHTML = Object.entries(EQ_SPK).map(([k, p]) => `<button class="spkcard" data-p="s:${k}">${SPK_IC[p.ic]}<span><b>${p.n}</b><small>${p.d}</small></span></button>`).join('');
+  $('#eqStyles').innerHTML = Object.entries(EQ_STY).map(([k, p]) => `<button class="chip" data-p="t:${k}">${p.n}</button>`).join('');
+  $('#eqMine').innerHTML = eqUser.map(p => `<button class="chip" data-p="u:${esc(p.id)}">${esc(p.n)}</button>`).join('') + `<button class="chip add" id="eqSave">+ Guardar el actual</button>`;
+}
+const fmtDb = v => (v > 0 ? '+' : '') + (Number.isInteger(v) ? v : v.toFixed(1));
+function eqUI() {
+  $('#eqName').textContent = eqLabel(); $('#eqOn').checked = eqVals.on; $('#eqGuard').checked = eqVals.guard;
+  $('#eqGraph').classList.toggle('off', !eqVals.on);
+  $$('#eqSheet [data-p]').forEach(b => b.classList.toggle('on', eqVals.on && b.dataset.p === eqVals.preset));
+  $$('.modecard').forEach(c => c.classList.toggle('on', c.dataset.m === eqVals.mode));
+  $('#eqFreqs').innerHTML = EQL.map((l, i) => `<div><b>${fmtDb(eqVals.g[i])}</b>${l}</div>`).join('');
+  const sp = (eqVals.preset || eqVals.base || '')[0] === 's';
+  $('#eqTip').hidden = !sp;
+  if (sp) $('#eqTip').innerHTML = '<b>Tip:</b> en la app de Tronsmart deja el ecualizador de la bocina en <b>Default / Plano</b> y apaga el refuerzo de bajos, para que el bajo no se suba dos veces. Pon el volumen del celular casi al máximo y controla el volumen con la bocina.';
+  $('#eqMineAct').hidden = !(eqVals.base?.startsWith('u:') && eqPresetObj(eqVals.base));
+  $('#eqMineUpd').disabled = eqVals.preset === eqVals.base;
+  eqDirty = true;
+}
+eqRenderLists();
+$('#eqSheet').addEventListener('click', e => {
+  const b = e.target.closest('[data-p]'); if (!b) return; const p = eqPresetObj(b.dataset.p); if (!p) return;
+  Object.assign(eqVals, {g: p.g.map(clampDb), guard: p.guard != null ? !!p.guard : eqVals.guard, preset: b.dataset.p, base: b.dataset.p, mode: null, on: true});
+  initFX(); FX.ctx?.resume(); applyEQ();
+});
+$('#eqMine').addEventListener('click', async e => {
+  if (!e.target.closest('#eqSave')) return;
+  const name = await askName('Guardar ecualizador', `Mi ecualizador ${eqUser.length + 1}`); openSheet('#eqSheet'); if (!name) return;
+  const p = {id: newId(), n: name.slice(0, 40), g: eqVals.g.slice(), guard: eqVals.guard}; eqUser.push(p); saveEqUser();
+  Object.assign(eqVals, {preset: 'u:' + p.id, base: 'u:' + p.id, mode: null}); eqRenderLists(); applyEQ(); toast(`"${p.n}" guardado`);
+});
+$('#eqMineUpd').onclick = () => { const p = eqPresetObj(eqVals.base); if (!p) return;
+  p.g = eqVals.g.slice(); p.guard = eqVals.guard; saveEqUser(); eqVals.preset = eqVals.base; applyEQ(); toast(`"${p.n}" actualizado`); };
+$('#eqMineRen').onclick = async () => { const p = eqPresetObj(eqVals.base); if (!p) return;
+  const name = await askName('Renombrar', p.n); openSheet('#eqSheet'); if (!name) return; p.n = name.slice(0, 40); saveEqUser(); eqRenderLists(); applyEQ(); };
+$('#eqMineDel').onclick = () => { const p = eqPresetObj(eqVals.base); if (!p) return;
+  ask(`¿Borrar "${p.n}"?`, 'Borrar', () => { eqUser = eqUser.filter(x => x !== p); saveEqUser();
+    if (eqVals.preset === eqVals.base) eqVals.preset = null; eqVals.base = null; eqRenderLists(); applyEQ(); openSheet('#eqSheet'); toast('Borrado'); }, true); };
+$('#eqOn').onchange = e => { eqVals.on = e.target.checked; if (eqVals.on) initFX(); applyEQ(); };
+$('#eqGuard').onchange = e => { eqVals.guard = e.target.checked; if (eqVals.preset) eqVals.preset = null; initFX(); applyEQ(); };
+$('#eqReset').onclick = () => { Object.assign(eqVals, {g: z10(), preset: 't:flat', base: 't:flat', mode: null}); applyEQ(); };
 if (!fxAllowed()) { const n = $('#eqNote'); n.hidden = false;
-  n.textContent = 'En iPhone el ecualizador está apagado porque Apple corta la música al bloquear la pantalla cuando se usa. Los modos sí cambian el fundido del Auto Mix.';
-  $$('.band input').forEach(i => i.disabled = true); $('#volRow').hidden = true; $('#lcdVolWrap').hidden = true; }
+  n.textContent = isIOS ? 'En iPhone el ecualizador viene apagado porque Apple puede cortar la música con la pantalla bloqueada. Pruébalo en Ajustes → "Ecualizador y volumen en iPhone". Lo que ajustes aquí se guarda para cuando lo prendas.'
+    : 'Este navegador no deja usar el ecualizador.';
+  $('#volRow').hidden = true; $('#lcdVolWrap').hidden = true; }
+
+/* Gráfica: curva, espectro en vivo y arrastre por banda */
+const eqCv = $('#eqCv'), eqCx = eqCv.getContext('2d');
+let eqShown = eqEff().g.slice(), eqTap = {i: -1, t: 0}, eqSpec = null, eqAccent = '#fa2d48', eqCurveCache = null;
+const EQ_PT = 22, EQ_PB = 12, EQ_RANGE = 14;
+function eqSize() { const r = eqCv.getBoundingClientRect(), d = Math.min(devicePixelRatio || 1, 2);
+  if (!r.width) return; eqCv.width = Math.round(r.width * d); eqCv.height = Math.round(r.height * d); eqCx.setTransform(d, 0, 0, d, 0, 0); eqDirty = true;
+  const a = getComputedStyle(document.documentElement).getPropertyValue('--accent').trim(); if (a) { eqCx.fillStyle = '#000'; eqCx.fillStyle = a; if (/^#[0-9a-f]{6}$/i.test(eqCx.fillStyle)) eqAccent = eqCx.fillStyle; } }
+const eqX = (f, w) => Math.log(f / EQ_FLO) / Math.log(EQ_FHI / EQ_FLO) * w;
+const eqY = (db, h) => EQ_PT + (1 - (db + EQ_RANGE) / (2 * EQ_RANGE)) * (h - EQ_PT - EQ_PB);
+function eqDraw() {
+  const w = eqCv.clientWidth, h = eqCv.clientHeight; if (!w) return;
+  if (Math.abs(eqCv.width - w * Math.min(devicePixelRatio || 1, 2)) > 2) eqSize();
+  const target = eqEff().g; let moving = false;
+  eqShown = eqShown.map((v, i) => { const d = target[i] - v; if (Math.abs(d) < .02) return target[i]; moving = true; return v + d * .25; });
+  const live = FX.on && FX.an2 && !audio.paused && !document.hidden;
+  if (!moving && !live && !eqDirty) return;
+  if (moving || eqDirty || !eqCurveCache) eqCurveCache = eqCurve(eqShown, eqEff().guard);
+  eqDirty = false;
+  const c = eqCx; c.clearRect(0, 0, w, h);
+  // cuadrícula
+  c.lineWidth = 1;
+  for (const db of [-12, -6, 0, 6, 12]) { const y = Math.round(eqY(db, h)) + .5; c.strokeStyle = db ? 'rgba(255,255,255,.07)' : 'rgba(255,255,255,.22)';
+    c.setLineDash(db ? [3, 4] : []); c.beginPath(); c.moveTo(0, y); c.lineTo(w, y); c.stroke(); }
+  c.setLineDash([]); c.fillStyle = 'rgba(255,255,255,.35)'; c.font = '600 9px -apple-system,system-ui,sans-serif';
+  const lx = w * .1 + 5; c.fillText('+12', lx, eqY(12, h) - 4); c.fillText('0 dB', lx, eqY(0, h) - 4); c.fillText('−12', lx, eqY(-12, h) - 4);
+  EQF.forEach(f => { const x = Math.round(eqX(f, w)) + .5; c.strokeStyle = 'rgba(255,255,255,.05)'; c.beginPath(); c.moveTo(x, EQ_PT - 6); c.lineTo(x, h - EQ_PB + 4); c.stroke(); });
+  // espectro de lo que está sonando
+  if (live) {
+    const n = FX.an2.frequencyBinCount; if (!eqSpec || eqSpec.length !== n) eqSpec = new Uint8Array(n);
+    FX.an2.getByteFrequencyData(eqSpec); const ny = FX.ctx.sampleRate / 2;
+    c.beginPath(); c.moveTo(0, h);
+    for (let x = 0; x <= w; x += 3) { const f0 = EQ_FLO * (EQ_FHI / EQ_FLO) ** (x / w), f1 = EQ_FLO * (EQ_FHI / EQ_FLO) ** ((x + 3) / w);
+      let a = Math.floor(f0 / ny * n), b = Math.max(a + 1, Math.ceil(f1 / ny * n)), m = 0; for (let k = a; k < b && k < n; k++) m = Math.max(m, eqSpec[k]);
+      c.lineTo(x, h - (m / 255) * (h - EQ_PT) * .92); }
+    c.lineTo(w, h); c.closePath();
+    const sg = c.createLinearGradient(0, EQ_PT, 0, h); sg.addColorStop(0, 'rgba(255,255,255,.16)'); sg.addColorStop(1, 'rgba(255,255,255,.02)');
+    c.fillStyle = sg; c.fill();
+  }
+  // curva
+  const pts = eqCurveCache.map((db, i) => [eqX(EQ_GRID[i], w), eqY(Math.max(-EQ_RANGE, Math.min(EQ_RANGE, db)), h)]), y0 = eqY(0, h);
+  c.beginPath(); c.moveTo(pts[0][0], y0); pts.forEach(p => c.lineTo(p[0], p[1])); c.lineTo(pts[pts.length - 1][0], y0); c.closePath();
+  const fg = c.createLinearGradient(0, EQ_PT, 0, h - EQ_PB); fg.addColorStop(0, eqAccent + '88'); fg.addColorStop(.5, eqAccent + '22'); fg.addColorStop(1, eqAccent + '66');
+  c.fillStyle = fg; c.globalAlpha = .55; c.fill(); c.globalAlpha = 1;
+  c.beginPath(); pts.forEach((p, i) => i ? c.lineTo(p[0], p[1]) : c.moveTo(p[0], p[1]));
+  c.strokeStyle = eqAccent; c.lineWidth = 2.5; c.lineJoin = 'round'; c.shadowColor = eqAccent; c.shadowBlur = 14; c.stroke(); c.shadowBlur = 0;
+  // perillas
+  EQF.forEach((f, i) => { const x = eqX(f, w), y = eqY(eqShown[i], h), on = eqDrag?.i === i;
+    c.beginPath(); c.arc(x, y, on ? 9 : 6, 0, Math.PI * 2); c.fillStyle = '#fff'; c.shadowColor = 'rgba(0,0,0,.5)'; c.shadowBlur = 6; c.fill(); c.shadowBlur = 0;
+    c.beginPath(); c.arc(x, y, on ? 4 : 2.6, 0, Math.PI * 2); c.fillStyle = eqAccent; c.fill(); });
+}
+function eqLoop() { const f = () => { if (!$('#eqSheet').classList.contains('open')) { eqRaf = 0; return; } eqRaf = requestAnimationFrame(f); eqDraw(); }; eqRaf = requestAnimationFrame(f); }
+new MutationObserver(() => { if ($('#eqSheet').classList.contains('open') && !eqRaf) { eqSize(); eqUI(); eqLoop(); } }).observe($('#eqSheet'), {attributes: true, attributeFilter: ['class']});
+addEventListener('resize', () => { if (eqRaf) eqSize(); });
+function eqAt(e) { const r = eqCv.getBoundingClientRect(), x = (e.clientX - r.left) / r.width, h = r.height;
+  const i = Math.max(0, Math.min(9, Math.floor(x * 10)));
+  let db = (1 - (e.clientY - r.top - EQ_PT) / (h - EQ_PT - EQ_PB)) * 2 * EQ_RANGE - EQ_RANGE;
+  db = clampDb(db); if (Math.abs(db) <= .5) db = 0; return {i, db}; }
+function eqSet(i, db) {
+  const wasOff = !eqVals.on; eqVals.on = true;
+  if (!wasOff && eqVals.g[i] === db && !eqVals.preset && !eqVals.mode) return;
+  eqVals.g[i] = db; eqVals.preset = null; eqVals.mode = null; initFX(); applyEQ(false);
+  const b = $('#eqBub'); b.textContent = `${EQL[i]} Hz · ${fmtDb(db)} dB`; b.classList.add('show');
+}
+eqCv.addEventListener('pointerdown', e => {
+  e.preventDefault(); const {i, db} = eqAt(e), now = Date.now();
+  if (eqTap.i === i && now - eqTap.t < 320) { eqTap = {i: -1, t: 0}; eqDrag = {i}; eqSet(i, 0); return; }
+  eqTap = {i, t: now}; eqDrag = {i}; try { eqCv.setPointerCapture(e.pointerId); } catch {}
+  FX.ctx?.resume(); eqSet(i, db);
+});
+eqCv.addEventListener('pointermove', e => { if (!eqDrag) return; const {i, db} = eqAt(e); eqDrag.i = i; eqSet(i, db); });
+const eqUp = () => { if (!eqDrag) return; eqDrag = null; eqDirty = true; ls.set(EQ_KEY, JSON.stringify(eqVals)); setTimeout(() => $('#eqBub').classList.remove('show'), 700); };
+eqCv.addEventListener('pointerup', eqUp); eqCv.addEventListener('pointercancel', eqUp); eqCv.addEventListener('lostpointercapture', eqUp);
 
 /* =========================== Reproductor =========================== */
 const canVolume0 = (() => { const a = new Audio(); a.volume = 0.5; return a.volume === 0.5; })();
@@ -3500,7 +3735,7 @@ async function renderSettings() {
     <label class="opt">${IC('#ff9500', P_FADE)}<span>Duración del fundido</span><select id="sFade">${[0, 3, 5, 8, 12].map(v => `<option value="${v}" ${v === fadeDur ? 'selected' : ''}>${v ? v + ' segundos' : 'Sin fundido'}</option>`).join('')}</select></label>
     <label class="opt">${IC('#34c759', P_VOL)}<span>Volumen parejo<small>${canVolume ? 'Ninguna canción suena más fuerte que otra' : 'En iPhone Apple no deja cambiar el volumen desde una app web'}</small></span><input type="checkbox" class="tgl" id="sNorm" ${normOn ? 'checked' : ''} ${canVolume ? '' : 'disabled'}></label>
     ${isIOS ? `<label class="opt">${IC('#ff2d55', P_EQ)}<span>Ecualizador y volumen en iPhone<small>Prueba: activa EQ, volumen y fundidos. Si la música se corta con la pantalla bloqueada, apágalo.</small></span><input type="checkbox" class="tgl" id="sIosFx" ${iosFX ? 'checked' : ''}></label>` : ''}
-    <button class="opt" id="sEq">${IC('#ff2d55', P_EQ)}<span>Ecualizador y modos</span><span class="val">${eqVals.mode ? (MODES[eqVals.mode]?.n || 'Personalizado') : 'Normal'} ›</span></button>
+    <button class="opt" id="sEq">${IC('#ff2d55', P_EQ)}<span>Ecualizador y modos</span><span class="val">${eqLabel()} ›</span></button>
   </div></div>
   <div><h2>Nombres</h2><div class="optgroup">
     <label class="opt">${IC('#ff9500', P_PEN)}<span>Limpiar nombres de un jalón<small>Quita "(Official Video)", "y2mate", "HD"… y separa "Artista - Canción"</small></span><input type="checkbox" class="tgl" id="sTidy" ${ls.get('amx.tidyOn', '0') === '1' ? 'checked' : ''}></label>
