@@ -1836,11 +1836,15 @@ function setVolume(v) {
   if (initFX()) { FX.ctx.resume(); FX.master.gain.setTargetAtTime(v, FX.ctx.currentTime, 0.02); }
 }
 for (const el of [$('#vol'), $('#lcdVol')]) el.addEventListener('input', e => setVolume(e.target.value / 100));
+/* El visualizador solo corre mientras se ve la pantalla de reproducción: así no gasta batería en segundo plano */
+let visRaf = 0, visOn = false;
 function visLoop() {
+  visOn = true;
+  if (visRaf || !FX.an) return;
   const bars = [...$$('#vis i')], data = new Uint8Array(FX.an.frequencyBinCount);
   (function f() {
-    requestAnimationFrame(f);
-    if (document.hidden || !$('#full').classList.contains('open')) return;
+    if (document.hidden || !$('#full').classList.contains('open')) { visRaf = 0; return; }
+    visRaf = requestAnimationFrame(f);
     if (audio.paused) { bars.forEach(b => b.style.height = '2px'); return; }
     FX.an.getByteFrequencyData(data);
     bars.forEach((b, i) => b.style.height = Math.max(2, data[i*4+1]/255*18) + 'px');
@@ -2002,12 +2006,33 @@ function attachVideo() {
   if (!audio.paused && !document.hidden) video.play().catch(()=>{});
 }
 function detachVideo() { if (video.getAttribute('src')) { video.pause(); video.removeAttribute('src'); video.load(); } }
+/* Sincronía video-audio. En iPhone un salto del video tarda (más en videos pesados) y el audio sigue
+   avanzando, así que el video caía atrasado y la corrección lo hacía brincar una y otra vez.
+   Ahora: los desfases grandes se saltan apuntando un poco adelante (lo que tardó el último salto),
+   se revisa otra vez al terminar el salto, y los desfases chicos se corrigen acelerando o frenando
+   el video un pelito, sin brincos que se noten. */
+let vSeekAt = 0, vLag = 0.15;
 function syncVideo(force) {
-  if (!video.getAttribute('src') || video.readyState < 1) return;
-  if (force || Math.abs(video.currentTime - audio.currentTime) > 0.3) video.currentTime = audio.currentTime;
-  if (video.playbackRate !== audio.playbackRate) video.playbackRate = audio.playbackRate;
+  if (!video.getAttribute('src') || video.readyState < 1 || video.seeking) return;
+  if (document.hidden && !document.pictureInPictureElement) return;   // al volver se sincroniza
+  const rate = audio.playbackRate || 1, d = audio.currentTime - video.currentTime;   // d > 0: video atrasado
+  if (force || Math.abs(d) > 0.6) {
+    const ahead = audio.paused ? 0 : vLag * rate;
+    vSeekAt = audio.paused ? 0 : performance.now();
+    if (video.playbackRate !== rate) video.playbackRate = rate;
+    video.currentTime = Math.max(0, Math.min(audio.currentTime + ahead, (video.duration || Infinity) - 0.05));
+    return;
+  }
+  const want = audio.paused || Math.abs(d) < 0.04 ? rate : rate * (1 + Math.max(-0.08, Math.min(0.08, d * 0.4)));
+  if (Math.abs(video.playbackRate - want) > 0.002) video.playbackRate = want;
 }
 video.addEventListener('loadedmetadata', () => syncVideo(true));
+video.addEventListener('seeked', () => {
+  if (vSeekAt) { const took = (performance.now() - vSeekAt) / 1000; vLag = Math.min(1.5, Math.max(0.05, vLag * 0.5 + took * 0.5)); vSeekAt = 0; }
+  if (audio.paused || (document.hidden && !document.pictureInPictureElement)) return;
+  if (video.paused) video.play().catch(()=>{});
+  syncVideo();
+});
 
 async function play(t, seamless) {
   finishFade();
@@ -2180,14 +2205,25 @@ for (const el of [$('#audioA'), $('#audioB')]) {
     }
   });
 }
-document.addEventListener('visibilitychange', () => {
-  if (document.hidden) { if (!document.pictureInPictureElement) video.pause(); }
-  else {
-    if (FX.ctx && FX.ctx.state !== 'running' && current && !audio.paused) FX.ctx.resume().catch(() => {});
-    if (fade?.old) tickFade();
-    if (!audio.paused && video.getAttribute('src')) { syncVideo(true); video.play().catch(()=>{}); }
+let vReturn = [];
+function onBack() {
+  if (document.hidden) return;
+  if (FX.ctx && FX.ctx.state !== 'running' && current && !audio.paused) FX.ctx.resume().catch(() => {});
+  if (fade?.old) tickFade();
+  if (visOn) visLoop();
+  if (!audio.paused && video.getAttribute('src')) {
+    syncVideo(true); video.play().catch(()=>{});
+    // iPhone a veces tarda en reanudar el video al desbloquear: se revisa otra vez un momento después
+    vReturn.forEach(clearTimeout);
+    vReturn = [700, 2000].map(ms => setTimeout(() => { if (!audio.paused && !document.hidden) { if (video.paused) video.play().catch(()=>{}); syncVideo(); } }, ms));
   }
+}
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) { vReturn.forEach(clearTimeout); if (!document.pictureInPictureElement) video.pause(); }
+  else onBack();
 });
+window.addEventListener('pagehide', () => { if (!document.pictureInPictureElement) video.pause(); });
+window.addEventListener('pageshow', e => { if (e.persisted) onBack(); });
 
 let seeking = false;
 for (const s of [$('#seek'), $('#lcdSeek')]) {
@@ -2298,7 +2334,7 @@ $('#confirmYes').onclick = async () => {
   refreshAll(); updateUI(); updateStorage(); toast('Eliminado');
 };
 
-const openFull = () => $('#full').classList.add('open'), closeFull = () => $('#full').classList.remove('open');
+const openFull = () => { $('#full').classList.add('open'); if (visOn) visLoop(); }, closeFull = () => $('#full').classList.remove('open');
 $('#miniPlay').onclick = e => { e.stopPropagation(); togglePlay(); };
 $('#playBtn').onclick = $('#lcdPlay').onclick = togglePlay;
 $('#miniNext').onclick = e => { e.stopPropagation(); next(); }; $('#nextBtn').onclick = $('#lcdNext').onclick = () => next();
