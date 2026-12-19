@@ -4419,7 +4419,12 @@ $('#installBtn').onclick = $('#installBtn2').onclick = async () => {
 $('#installDone').onclick = closeSheets;
 if (isIOS && !standalone && !window.claude) $('#installBtn').hidden = false;
 addEventListener('appinstalled', () => toast('¡App instalada!'));
-if ('serviceWorker' in navigator && location.protocol !== 'file:' && !window.claude) navigator.serviceWorker.register('sw.js').catch(()=>{});
+if ('serviceWorker' in navigator && location.protocol !== 'file:' && !window.claude) navigator.serviceWorker.register('sw.js', {updateViaCache: 'none'}).then(reg => {
+  // Al volver a la app (en iPhone casi nunca se cierra de verdad) revisa si hay versión nueva y la aplica cuando no está sonando nada.
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) reg.update().catch(() => {}); });
+  const hadCtl = !!navigator.serviceWorker.controller;   // la primera vez que se instala no hace falta recargar
+  navigator.serviceWorker.addEventListener('controllerchange', () => { if (!hadCtl) return; if (!current || audio.paused) location.reload(); else toast('Hay versión nueva: se aplica la próxima vez que abras la app', 4000); });
+}).catch(()=>{});
 
 async function migrateOld() {
   if (ls.get('amx.migrated', '') || !indexedDB.databases) return;
