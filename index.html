@@ -583,6 +583,40 @@ input[type=range]:disabled{opacity:.4}
 :root[data-glass="low"] .ambient,:root[data-glass="low"] .ambart,:root[data-glass="low"] .np .amb.b{display:none}
 :root[data-glass="low"] :is(.tabs,.searchtab,.mini,.sheet .box,.toast,.dlbar,.side,.lcd){background:var(--bg2)!important}
 :root[data-glass="low"] .np .amb{filter:blur(40px) brightness(.7)}
+/* =================== Mezcla previa, grabación, historial =================== */
+.medbar{display:flex;align-items:center;gap:8px;margin-top:12px;padding:8px 8px 8px 14px;border-radius:16px;background:linear-gradient(165deg,rgba(255,255,255,.24),rgba(255,255,255,.08) 50%),rgba(255,255,255,.12);color:#fff}
+.medbar .mtxt{flex:1;min-width:0;display:grid;line-height:1.2}
+.medbar .mtxt b{font-size:14px}
+.medbar .mtxt small{font-size:12px;opacity:.75;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.medbar button{padding:8px 12px;border-radius:999px;background:rgba(255,255,255,.2);color:#fff;font-weight:700;font-size:13px;flex:none}
+.medbar #medShow{background:var(--accent)}
+.medsrc{max-height:34vh;overflow-y:auto}
+.medsrc .opt.on{color:var(--accent);font-weight:600}
+.medsrc .opt .chk{margin-left:auto;opacity:0;flex:none}
+.medsrc .opt.on .chk{opacity:1}
+.medopt{flex-wrap:wrap}.medopt>span{flex:1}.medopt .seg{flex:none;min-width:200px}
+@media (max-width:520px){.medopt .seg{flex:1 1 100%}}
+.stage #video2{position:absolute;z-index:1;max-height:none;object-fit:contain;pointer-events:none;box-shadow:none;background:transparent}
+.recdot{width:12px;height:12px;border-radius:50%;background:#ff3b30;flex:none;margin:0 6px}
+.recbadge{position:fixed;z-index:40;top:calc(8px + var(--safe-t));left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:8px;padding:7px 14px 7px 8px;border-radius:999px;background:rgba(20,20,22,.88);color:#fff;font-size:14px;font-weight:600;box-shadow:0 6px 20px rgba(0,0,0,.3)}
+.recbadge .recdot{animation:recblink 1.2s steps(2,start) infinite}
+.recbadge b{color:#ff453a}
+@keyframes recblink{to{opacity:.25}}
+#recQ.on{color:#ff3b30}
+.hsess{border-radius:14px;background:var(--bg3);margin-bottom:10px;overflow:hidden}
+.hsess>button{display:flex;width:100%;align-items:center;gap:10px;padding:12px 14px;text-align:left}
+.hsess>button span{flex:1;min-width:0;display:grid}
+.hsess>button small{color:var(--ink2);font-size:13px}
+.hsess .hitems{display:none;border-top:.5px solid var(--sep);padding:6px 14px 10px;font-size:14px;max-height:40vh;overflow-y:auto}
+.hsess.open .hitems{display:block}
+.hsess .hitems div{display:flex;gap:10px;padding:4px 0}
+.hsess .hitems time{color:var(--ink2);font-variant-numeric:tabular-nums;flex:none;width:62px}
+.hsess .hacts{display:none;gap:8px;padding:0 14px 12px;flex-wrap:wrap}
+.hsess.open .hacts{display:flex}
+.hsess .hacts button{padding:7px 12px;border-radius:999px;background:var(--fill);font-weight:600;font-size:13px}
+.hsess .hacts .danger{color:#ff3b30}
+/* Ahorro de batería: nada se anima */
+:root[data-saver] .party .part,:root[data-saver] .party .pbars i,:root[data-saver] .recbadge .recdot{animation:none!important}
 /* =================== Configuración =================== */
 .set{display:grid;gap:22px;padding:0 var(--gut) 20px;max-width:760px}
 .set h2{font-size:13px;text-transform:uppercase;letter-spacing:.04em;color:var(--ink2);font-weight:600;margin:0 0 6px 14px}
@@ -786,7 +820,7 @@ body.selmode .listwrap{padding-bottom:calc(140px + var(--safe-b))}
             <button class="chip" data-f="inst">Instrumentales</button>
           </div>
           <div class="meta"><span><span id="count">0 tracks</span><span id="storage"></span></span><div class="metar"><select class="sortsel" id="sortSel" aria-label="Ordenar"><option value="added">Viejos</option><option value="new">Nuevos</option><option value="az">A-Z</option><option value="artist">Artista</option><option value="bpm">BPM</option><option value="plays">Top</option></select><button class="textbtn" id="selBtn">Seleccionar</button><div class="viewsw"><button id="vGrid" title="Portadas"><svg viewBox="0 0 24 24"><path d="M3 3h8v8H3zm10 0h8v8h-8zM3 13h8v8H3zm10 0h8v8h-8z"/></svg></button><button id="vList" title="Lista"><svg viewBox="0 0 24 24"><path d="M3 5h18v2H3zm0 6h18v2H3zm0 6h18v2H3z"/></svg></button></div></div></div>
-          <div class="plbar" id="plbar" hidden><b id="plName"></b><button id="plPlay">▶ Reproducir</button><button id="plShuffle">Aleatorio</button><button id="plRename">Renombrar</button><button id="plDel">Borrar</button></div>
+          <div class="plbar" id="plbar" hidden><b id="plName"></b><button id="plPlay">▶ Reproducir</button><button id="plShuffle">Aleatorio</button><button id="plMed">Mezcla previa</button><button id="plRename">Renombrar</button><button id="plDel">Borrar</button></div>
           <div class="progress" id="prog"><i></i></div>
         </div>
         <div class="listwrap" id="list"><div class="spacer" id="spacer"></div>
@@ -894,6 +928,7 @@ body.selmode .listwrap{padding-bottom:calc(140px + var(--safe-b))}
     </div>
     <div class="stage" id="stage">
       <video id="video" playsinline muted preload="metadata"></video>
+      <video id="video2" playsinline muted preload="auto" hidden aria-hidden="true"></video>
       <div class="art thumb" id="art"></div>
       <div class="lyr" id="lyr" hidden></div>
     </div>
@@ -925,6 +960,7 @@ body.selmode .listwrap{padding-bottom:calc(140px + var(--safe-b))}
           <button class="pill mix" id="mixBtn">⇌ Mixear</button>
         </div>
       </div>
+      <div class="medbar" id="medBar" hidden><span class="mtxt"><b>Mezcla previa</b><small id="medTxt"></small></span><button id="medShow">▶ Empezar show</button><button id="medExit">Salir</button></div>
       <div class="nextup" id="nextup" hidden>
         <div class="thumb" id="nuThumb"></div>
         <div class="info"><small>A continuación</small><div class="t" id="nuName">—</div><div class="s" id="nuSub"></div></div>
@@ -1008,6 +1044,8 @@ body.selmode .listwrap{padding-bottom:calc(140px + var(--safe-b))}
 <div class="sheet" id="queueSheet"><div class="box">
   <h3>Temporizador</h3>
   <div class="sleepseg" id="sleepSeg"><button data-s="0">Apagado</button><button data-s="15">15 min</button><button data-s="30">30 min</button><button data-s="45">45 min</button><button data-s="60">1 hora</button><button data-s="end">Al terminar esta</button></div>
+  <h3>Grabar la mezcla</h3>
+  <div class="optgroup"><button class="opt" id="recQ"><span class="recdot"></span><span id="recQTxt">Grabar en MP3<small>Graba lo que va sonando, con fundidos y ecualizador, para compartirlo</small></span></button></div>
   <h3>A continuación</h3>
   <div class="optgroup" id="queueList"></div>
 </div></div>
@@ -1072,9 +1110,30 @@ body.selmode .listwrap{padding-bottom:calc(140px + var(--safe-b))}
   <div class="optgroup" id="plPick" style="max-height:50vh;overflow-y:auto"></div>
 </div></div>
 
+<div class="sheet" id="medSheet"><div class="box">
+  <h3>Mezcla previa al show</h3>
+  <p class="drvsum" style="margin:-6px 0 10px">Suena la mejor parte de cada canción del show, una tras otra con fundido, mientras preparas todo. Cuando estés listo tocas <b>Empezar show</b>.</p>
+  <div class="optgroup medsrc" id="medSrc"></div>
+  <div class="optgroup">
+    <div class="opt medopt"><span>Pedazo de cada canción</span><div class="seg" id="medLen"><button data-v="20">20 s</button><button data-v="30">30 s</button><button data-v="45">45 s</button><button data-v="60">1 min</button></div></div>
+    <div class="opt medopt"><span>Fundido</span><div class="seg" id="medFade"><button data-v="3">3 s</button><button data-v="5">5 s</button><button data-v="8">8 s</button></div></div>
+    <label class="opt"><span>Repetir al terminar<small>Sigue en ciclo hasta que empieces el show</small></span><input type="checkbox" class="tgl" id="medLoop"></label>
+    <label class="opt"><span>Orden aleatorio</span><input type="checkbox" class="tgl" id="medShuf"></label>
+  </div>
+  <div class="btnrow"><button class="btn" id="medNo">Cancelar</button><button class="btn primary" id="medGo">Empezar mezcla</button></div>
+</div></div>
+
+<div class="sheet" id="histSheet"><div class="box">
+  <h3>Historial de fiestas</h3><p class="drvsum" style="margin:-6px 0 10px">Lo que sonó en cada sesión. Una sesión nueva empieza si pasan más de 4 horas sin música.</p>
+  <div id="histBox"></div>
+  <div class="btnrow"><button class="btn" id="histClr">Borrar historial</button><button class="btn primary" id="histDone">Listo</button></div>
+</div></div>
+
+<button class="recbadge" id="recBadge" hidden><span class="recdot"></span><span id="recTime">REC 0:00</span><b>Detener</b></button>
+
 <div class="selbar lg" id="selbar">
   <div class="selhead"><span id="selCount">Toca para elegir</span><button id="selAll">Todos</button><button id="selDone">Listo</button></div>
-  <div class="selacts"><button id="selPlay">▶ Reproducir</button><button id="selPl">+ Playlist</button><button id="selRm">Quitar</button><button id="selTag"># Etiquetar</button><button id="selTidy">Limpiar nombres</button><button id="selAud">Solo audio</button><button id="selComp">Comprimir</button><button id="selDel" class="danger">Eliminar</button></div>
+  <div class="selacts"><button id="selPlay">▶ Reproducir</button><button id="selMed">Mezcla previa</button><button id="selPl">+ Playlist</button><button id="selRm">Quitar</button><button id="selTag"># Etiquetar</button><button id="selTidy">Limpiar nombres</button><button id="selAud">Solo audio</button><button id="selComp">Comprimir</button><button id="selDel" class="danger">Eliminar</button></div>
 </div>
 <input type="file" id="bkIn" accept=".json,application/json" hidden>
 <input type="file" id="lyrFile" accept=".lrc,.txt,text/plain" hidden>
@@ -1198,6 +1257,11 @@ let fadeDur = +ls.get('amx.fade', 5);
 let volume = +ls.get('amx.vol', 100) / 100;
 const video = $('#video');
 let audio = $('#audioA'), spare = $('#audioB');
+// Mezcla previa al show: suena la mejor parte de cada canción del setlist, una tras otra con fundido.
+const MED = { on:false, ids:new Set(), list:[], name:'', len:+ls.get('amx.medLen', 30) || 30, fade:+ls.get('amx.medFade', 5) || 5,
+  loop: ls.get('amx.medLoop', '1') !== '0', shuf: ls.get('amx.medShuf', '0') === '1', ending:false };
+// Ahorro de batería (opcional): sin video, sin animaciones ni visualizador, y el análisis espera a que pauses.
+let batLow = false, saverOn = ls.get('amx.saver', '0') === '1';
 
 const fmt = s => { if (!isFinite(s) || !s) return '0:00'; s = Math.floor(s);
   const h = Math.floor(s/3600), m = Math.floor(s%3600/60), x = String(s%60).padStart(2,'0');
@@ -1403,7 +1467,7 @@ async function runAnalysis() {
   while (anQueue.length) {
     const t = anQueue.shift();
     if (!tracks.includes(t)) continue;
-    if (VZ.busy || (isIOS && Drive.running)) { anQueue.unshift(t); await new Promise(r => setTimeout(r, 3000)); continue; }
+    if (VZ.busy || (isIOS && Drive.running) || (saverOn && !audio.paused)) { anQueue.unshift(t); await new Promise(r => setTimeout(r, 3000)); continue; }
     await calm();
     try { await analyzeTrack(t); } catch (e) { console.warn('análisis', t.name, e); }
     t.analyzed = true; t.av = 3; t._a = false; await saveTrack(t);
@@ -1429,19 +1493,44 @@ async function analyzeTrack(t) {
   t.effDur = effectiveEnd(d, sr, buf.duration);
   t.startAt = effectiveStart(d, sr);
   t.loud = loudness(d);
+  t.hook = findHook(d, sr); if (t.bpm) t.beat = beatPhase(d, sr, t.bpm);
+}
+/* La "mejor parte" (casi siempre el coro): el tramo de ~20 s con más energía, entre el 12 % y el 88 % de la canción.
+   Si se repite (coro 1, coro 2…) se queda con la primera vez que llega casi a lo más fuerte. */
+function findHook(d, sr) {
+  const F = Math.floor(sr / 2), n = Math.floor(d.length / F); if (n < 60) return null;
+  const e = new Float64Array(n + 1);
+  for (let k = 0; k < n; k++) { let s = 0; for (let i = k * F, j = i + F; i < j; i += 4) s += d[i] * d[i]; e[k + 1] = e[k] + s; }
+  const W = Math.min(40, Math.floor(n * .3)), a = Math.floor(n * .12), b = Math.floor(n * .88) - W; if (b <= a) return null;
+  let best = 0; for (let k = a; k <= b; k++) best = Math.max(best, e[k + W] - e[k]);
+  if (!best) return null;
+  for (let k = a; k <= b; k++) if (e[k + W] - e[k] >= best * .92) return Math.max(0, k / 2 - 1.5);
+  return null;
+}
+// Dónde cae el primer tiempo (en segundos, dentro de un compás de 1 beat): sirve para empatar los golpes al mezclar.
+function beatPhase(d, sr, bpm) {
+  const len = Math.min(d.length, sr * 60), off = Math.max(0, Math.floor((d.length - len) / 2)), step = Math.floor(sr * .01), en = [];
+  for (let i = off; i < off + len - step; i += step) { let x = 0; for (let j = 0; j < step; j++) x += d[i + j] * d[i + j]; en.push(x / step); }
+  const on = en.map((v, i) => Math.max(0, v - (en[i - 1] ?? v))), P = 6000 / bpm;
+  let best = -1, ph = 0;
+  for (let f = 0; f < P; f++) { let s = 0; for (let x = f; x < on.length; x += P) s += on[Math.round(x)] || 0; if (s > best) { best = s; ph = f; } }
+  return Math.round(((off / sr + ph * .01) % (60 / bpm)) * 1000) / 1000;
 }
 function estimateBPM(d, sr) {
   const len = Math.min(d.length, sr*60), off = Math.max(0, Math.floor((d.length - len)/2)), step = Math.floor(sr*.01);
   const en = [];
   for (let i = off; i < off+len-step; i += step) { let e = 0; for (let j = 0; j < step; j++) e += d[i+j]*d[i+j]; en.push(e/step); }
   const on = en.map((v, i) => Math.max(0, v - (en[i-1] ?? v)));
-  let best = 0, bestLag = 0;
+  let best = 0, bestLag = 0; const ac = [];
   for (let lag = Math.round(6000/180); lag <= Math.round(6000/70); lag++) {
     let s = 0; for (let i = 0; i + lag < on.length; i++) s += on[i]*on[i+lag];
-    if (s > best) { best = s; bestLag = lag; }
+    ac[lag] = s; if (s > best) { best = s; bestLag = lag; }
   }
   if (!bestLag) return null;
-  let bpm = 6000 / bestLag;
+  // afinar entre dos pasos de 10 ms (parábola), para que el BPM salga exacto y la mezcla a ritmo empate mejor
+  const y0 = ac[bestLag - 1], y2 = ac[bestLag + 1], den = y0 - 2 * best + y2;
+  const lagF = y0 != null && y2 != null && den < 0 ? bestLag + Math.max(-.5, Math.min(.5, .5 * (y0 - y2) / den)) : bestLag;
+  let bpm = 6000 / lagF;
   while (bpm < 80) bpm *= 2; while (bpm > 175) bpm /= 2;
   return Math.round(bpm);
 }
@@ -1571,7 +1660,7 @@ spacer.addEventListener('click', e => {
   if (e.target.closest('.more')) return openItem(t);
   playFrom(view, t);
 });
-function playFrom(list, t) { if (current === t) return togglePlay(); queue = list.slice(); qi = queue.indexOf(t); shufflePick = null; play(t); }
+function playFrom(list, t) { if (current === t) return togglePlay(); medOff(); queue = list.slice(); qi = queue.indexOf(t); shufflePick = null; play(t); }
 function setFilter(f) {
   filter = f; $$('#chips .chip').forEach(x => x.classList.toggle('on', x.dataset.f === f));
   $$('.navi[data-page="lib"]').forEach(x => x.classList.toggle('on', x.dataset.f === f && page === 'lib'));
@@ -1635,7 +1724,7 @@ $('#home').addEventListener('click', e => {
     if (act === 'add') return openSheet('#addSheet');
     if (act === 'voz') return showPage('voz');
     if (act === 'space') return openSpace();
-    if (act === 'mixall') { if (!shuffle) $('#shuffleBtn').click(); if (!autoMix) setAutoMix(true); queue = tracks.slice(); qi = Math.floor(Math.random() * queue.length); shufflePick = null; return play(queue[qi]); }
+    if (act === 'mixall') { medOff(); if (!shuffle) $('#shuffleBtn').click(); if (!autoMix) setAutoMix(true); queue = tracks.slice(); qi = Math.floor(Math.random() * queue.length); shufflePick = null; return play(queue[qi]); }
   }
   const nb = e.target.closest('.nav button');
   if (nb) { const rail = nb.closest('.sec').querySelector('.rail'); rail.scrollBy({left: nb.dataset.dir * rail.clientWidth * 0.85, behavior:'smooth'}); return; }
@@ -1840,7 +1929,7 @@ for (const el of [$('#vol'), $('#lcdVol')]) el.addEventListener('input', e => se
 let visRaf = 0, visOn = false;
 function visLoop() {
   visOn = true;
-  if (visRaf || !FX.an) return;
+  if (visRaf || !FX.an || saverOn) return;
   const bars = [...$$('#vis i')], data = new Uint8Array(FX.an.frequencyBinCount);
   (function f() {
     if (document.hidden || !$('#full').classList.contains('open')) { visRaf = 0; return; }
@@ -1991,7 +2080,7 @@ eqCv.addEventListener('pointerup', eqUp); eqCv.addEventListener('pointercancel',
 const canVolume0 = (() => { const a = new Audio(); a.volume = 0.5; return a.volume === 0.5; })();
 // En iPhone el volumen de <audio> no se puede cambiar; con el ecualizador prendido el fundido va por Web Audio.
 const canVolume = canVolume0 || iosFX;
-const wantsVideo = () => current?.kind === 'video' && mode === 'video';
+const wantsVideo = () => current?.kind === 'video' && mode === 'video' && !saverOn;
 async function urlsFor(t) {
   const v = URL.createObjectURL(await Files.get(t));
   let a = v;
@@ -2035,7 +2124,8 @@ video.addEventListener('seeked', () => {
 });
 
 async function play(t, seamless) {
-  finishFade();
+  if (MED.on && !MED.ids.has(t.id)) medOff();
+  finishFade(); vxEnd();
   if (!seamless) audio.pause();
   detachVideo();
   vzStopPreview();
@@ -2043,16 +2133,16 @@ async function play(t, seamless) {
   const u = await urlsFor(t).catch(() => null);
   if (!u) { toast('No encontré el archivo'); return; }
   revokeU(cur); cur = u;
-  audio.volume = 1; audio.src = u.a;
+  audio.volume = 1; audio.src = u.a; audio.playbackRate = 1; bmGlide = false;
   initFX(); FX.ctx?.resume().catch(() => {}); setGain(audio, 1); setGain(spare, 0); applyNorm(audio, t);
-  if (current.startAt > 0.05) audio.currentTime = current.startAt;
+  const s0 = startOf(current); if (s0 > 0.05) audio.currentTime = s0;
   try { await audio.play(); } catch (e) { console.warn(e); }
   afterTrackChange();
 }
 function afterTrackChange() {
   if (current) { current.played = Date.now(); current.plays = (current.plays || 0) + 1; saveTrack(current); }
   if (LY.on) loadLyrics(); else LY.forId = null;
-  partyUI();
+  histLog(current); medUI(); partyUI();
   attachVideo(); updateUI(); updateMediaSession(); renderRows(true); markPlaying(); setTimeout(preloadNext, 1500);
 }
 function markPlaying() { $$('.tile, #results .row').forEach(el => el.classList.toggle('playing', el.dataset.id === current?.id)); }
@@ -2064,16 +2154,16 @@ function togglePlay() {
 function peekNextIndex() {
   if (upNext.length) return queue.indexOf(upNext[0]);
   if (!queue.length) return -1;
-  if (shuffle) { if (shufflePick == null || shufflePick === qi) shufflePick = queue.length > 1 ? (qi + 1 + Math.floor(Math.random() * (queue.length - 1))) % queue.length : 0; return shufflePick; }
+  if (shuffle && !MED.on) { if (shufflePick == null || shufflePick === qi) shufflePick = queue.length > 1 ? (qi + 1 + Math.floor(Math.random() * (queue.length - 1))) % queue.length : 0; return shufflePick; }
   return (qi + 1) % queue.length;
 }
 const peekNext = () => { const i = peekNextIndex(); return i >= 0 ? queue[i] : null; };
 function advance() { const i = peekNextIndex(); if (upNext.length) upNext.shift(); shufflePick = null; qi = i; return queue[i]; }
 function next(auto) {
-  if (auto && repeat) { audio.currentTime = 0; return audio.play(); }
+  if (auto && repeat && !MED.on) { audio.currentTime = 0; return audio.play(); }
   const t = advance(); if (t) play(t, auto);
 }
-function prev() { if (audio.currentTime > 4) { audio.currentTime = 0; return; } if (!queue.length) return; qi = (qi - 1 + queue.length) % queue.length; shufflePick = null; play(queue[qi]); }
+function prev() { if (audio.currentTime > startOf(current) + 4) { audio.currentTime = startOf(current); return; } if (!queue.length) return; qi = (qi - 1 + queue.length) % queue.length; shufflePick = null; play(queue[qi]); }
 function setMode(m) {
   mode = m; ls.set('amx.mode', m);
   $('#mVideo').classList.toggle('on', m === 'video'); $('#mAudio').classList.toggle('on', m === 'audio');
@@ -2089,7 +2179,7 @@ const curveOut = new Float32Array(CURVE_N).map((_, i) => Math.cos(i / (CURVE_N -
 function clearPre() { if (pre) { revokeU(pre.u); pre = null; } if (!fade) { spare.pause(); spare.removeAttribute('src'); spare.load(); } }
 let preBusy = false;
 async function preloadNext() {
-  if (fade || preBusy || !current || !autoMix || !canVolume || queue.length < 2) return;
+  if (fade || preBusy || !current || !(autoMix || MED.on) || !canVolume || queue.length < 2) return;
   const nt = peekNext(); if (!nt || nt === current || pre?.id === nt.id) return;
   preBusy = true;
   const u = await urlsFor(nt).catch(() => null); preBusy = false;
@@ -2098,18 +2188,23 @@ async function preloadNext() {
   pre = {id: nt.id, u};
   spare.preload = 'auto'; spare.src = u.a; setGain(spare, 0); applyNorm(spare, nt); spare.volume = FX.on ? 1 : 0;
   spare.load();
-  spare.addEventListener('loadedmetadata', () => { if (pre?.id === nt.id) spare.currentTime = nt.startAt > 0.05 ? nt.startAt : 0; }, {once:true});
+  spare.addEventListener('loadedmetadata', () => { if (pre?.id === nt.id) spare.currentTime = startOf(nt); }, {once:true});
 }
 /* Con la pantalla bloqueada el navegador frena los temporizadores (setTimeout/setInterval pueden tardar
    hasta un minuto) y no carga audio de antemano. Por eso el fundido no espera a ningún temporizador:
    las curvas van en el reloj de audio, el avance se revisa también en cada 'timeupdate' y, si algo se
    cruza (la canción terminó mientras preparábamos la siguiente), se cancela limpio en vez de sonar doble. */
 let fadeSeq = 0;
-const trackEnd = (el, t) => { const d = el.duration; return t?.effDur && isFinite(d) && t.effDur < d ? t.effDur : d; };
+function trackEnd(el, t) {
+  const d = el.duration, e = t?.effDur && isFinite(d) && t.effDur < d ? t.effDur : d;
+  return MED.on && t && isFinite(e) ? Math.min(e, medPos(t) + MED.len) : e;   // en la mezcla previa solo suena un pedazo
+}
+const fadeLen = () => MED.on ? MED.fade : fadeDur;
+const startOf = t => MED.on ? medPos(t) : (t?.startAt > 0.05 ? t.startAt : 0);
 async function crossfade(manual) {
   if (fade || !current || queue.length < 2) return;
   const nt = peekNext(); if (!nt || nt === current) return;
-  if (!canVolume || !fadeDur) { advance(); clearPre(); return play(nt, !manual); }
+  if (!canVolume || !fadeLen()) { advance(); clearPre(); return play(nt, !manual); }
   const id = ++fadeSeq, live = () => fade?.id === id, ot = current, old0 = audio;
   fade = {pending:true, id};
   mixing(true);
@@ -2120,7 +2215,10 @@ async function crossfade(manual) {
     pre = {id: nt.id, u};
     spare.src = u.a;   // sin esperar 'canplay': en segundo plano nunca llega hasta darle play
   }
-  if (nt.startAt > 0.05 && Math.abs(spare.currentTime - nt.startAt) > 0.3) { try { spare.currentTime = nt.startAt; } catch {} }
+  const s0 = startOf(nt), bm = bmPlan(ot, nt, audio);
+  const s1 = bm ? bmAlign(ot, nt, audio, s0, bm.r) : s0;
+  if (Math.abs(spare.currentTime - s1) > (bm ? 0.02 : 0.3)) { try { spare.currentTime = s1; } catch {} }
+  spare.playbackRate = bm ? bm.r : 1;
   initFX(); FX.ctx?.resume().catch(() => {});
   setGain(spare, 0); applyNorm(spare, nt); spare.volume = FX.on ? 1 : 0;
   try { await spare.play(); }
@@ -2137,9 +2235,10 @@ async function crossfade(manual) {
   audio = spare; spare = old; current = nt; cur = pre.u; pre = null;
   // Si arrancamos tarde (el celular tardó en avisar), el fundido dura lo que le queda a la canción.
   const left = trackEnd(old, ot) - old.currentTime;
-  const dur = manual || !(left > 0) ? fadeDur : Math.max(0.5, Math.min(fadeDur, left));
-  toast(`Mezclando → ${nt.title}`, dur * 1000);
-  fade = {id, old, oldU, t0:performance.now(), dur};
+  const dur = manual || !(left > 0) ? fadeLen() : Math.max(0.5, Math.min(fadeLen(), left));
+  toast(`${bm ? 'Mezclando a ritmo' : 'Mezclando'} → ${nt.title}`, dur * 1000);
+  fade = {id, old, oldU, t0:performance.now(), dur, bm: bm && {...bm, ot, nt}};
+  vxStart(oldU, dur);
   if (FX.on) {
     const t = FX.ctx.currentTime + 0.02, gIn = FX.gains.get(audio).gain, gOut = FX.gains.get(old).gain;
     gIn.cancelScheduledValues(0); gOut.cancelScheduledValues(0);
@@ -2154,6 +2253,7 @@ async function crossfade(manual) {
 // Respaldo para cuando los temporizadores van frenados (pantalla bloqueada): lo llama cada 'timeupdate'.
 function tickFade() {
   if (!fade?.old) return;
+  if (fade.bm) bmNudge();
   if (FX.on && fade.ctxEnd) { if (FX.ctx.currentTime >= fade.ctxEnd + 0.1) finishFade(); }
   else stepFade();
 }
@@ -2167,13 +2267,174 @@ function stepFade() {
 function finishFade() {
   if (!fade) return;
   if (fade.old) { clearInterval(fade.timer); clearTimeout(fade.timer); const o = fade.old;
-    o.pause(); o.removeAttribute('src'); o.load(); o.volume = 1; setGain(o, 0);
-    revokeU(fade.oldU); audio.volume = 1; setGain(audio, 1); }
+    o.pause(); o.removeAttribute('src'); o.load(); o.volume = 1; o.playbackRate = 1; setGain(o, 0);
+    vxEnd(); revokeU(fade.oldU); audio.volume = 1; setGain(audio, 1);
+    if (fade.bm) { bmGlide = audio.playbackRate !== 1; if (!bmGlide) audio.playbackRate = 1; } }
   fade = null; mixing(false);
   setTimeout(preloadNext, 500);
 }
 function setFade(v) { fadeDur = v; $('#fadeSel').value = v; ls.set('amx.fade', v); }
 function setAutoMix(v) { autoMix = v; $('#amBtn').classList.toggle('on', v); $('#lcdAm').classList.toggle('on', v); ls.set('amx.automix', v ? '1' : '0'); }
+/* ---------- Mezcla previa al show ---------- */
+// Desde dónde suena cada canción en la mezcla: su "mejor parte" si ya se analizó; si no, como a un tercio.
+function medPos(t) {
+  const d = t?.duration || 0, s = t?.hook != null ? t.hook : d > 60 ? d * 0.3 : (t?.startAt || 0);
+  return Math.max(0, Math.min(s, d - MED.len - 1));
+}
+const medLast = () => !upNext.length && qi === queue.length - 1;
+function medUI() {
+  $('#medBar').hidden = !MED.on;
+  if (MED.on) $('#medTxt').textContent = `${MED.name ? MED.name + ' · ' : ''}${Math.max(1, qi + 1)} de ${queue.length}${MED.loop ? ' · en ciclo' : ''}`;
+}
+function medOff() {
+  if (!MED.on) return;
+  MED.on = false; MED.ending = false; MED.ids = new Set();
+  if (FX.on && !fade) setGain(audio, 1);
+  medUI(); clearPre(); setTimeout(preloadNext, 300); partyUI();
+}
+// Sin "repetir": la última se apaga sola con un fundido al terminar su pedazo.
+function medTail(m) {
+  const end = trackEnd(m, current), fl = fadeLen();
+  if (!MED.ending && m.currentTime >= end - fl) {
+    MED.ending = true;
+    const g = FX.on ? FX.gains.get(audio)?.gain : null;
+    if (g) { const t = FX.ctx.currentTime; g.cancelScheduledValues(t); g.setValueAtTime(g.value, t); g.linearRampToValueAtTime(0.0001, t + fl); }
+  }
+  if (m.currentTime >= end - 0.1) { audio.pause(); medOff(); setGain(audio, 1); toast('Terminó la mezcla previa'); }
+}
+const medTried = new Set();
+// Busca la mejor parte de las canciones que todavía no la tienen (las analiza una por una, sin trabar la app).
+async function medPrep(list) {
+  for (const t of list) {
+    if (!tracks.includes(t) || (t.hook != null && t.duration) || medTried.has(t.id)) continue;
+    medTried.add(t.id);
+    try {
+      if (t.size <= MAX_ANALYZE) {
+        const file = t.audioId ? await Files.getAudio(t) : await Files.get(t);
+        const buf = await decodeAt(await file.arrayBuffer(), 22050), d = buf.getChannelData(0);
+        t.duration = t.duration || buf.duration; t.hook = findHook(d, buf.sampleRate);
+        if (!t.bpm) t.bpm = estimateBPM(d, buf.sampleRate);
+        if (t.bpm && t.beat == null) t.beat = beatPhase(d, buf.sampleRate, t.bpm);
+        await saveTrack(t);
+      } else if (!t.duration) {
+        const u = URL.createObjectURL(t.audioId ? await Files.getAudio(t) : await Files.get(t)), a = new Audio();
+        a.preload = 'metadata'; a.src = u;
+        await new Promise(r => { a.onloadedmetadata = a.onerror = r; setTimeout(r, 8000); });
+        if (isFinite(a.duration)) { t.duration = a.duration; await saveTrack(t); }
+        a.removeAttribute('src'); URL.revokeObjectURL(u);
+      }
+    } catch (e) { console.warn('mezcla previa', t.name, e); }
+    await idle(document.hidden ? 50 : 300);
+  }
+}
+async function medStart(list, name) {
+  list = list.filter(t => tracks.includes(t));
+  if (list.length < 2) return toast('Elige al menos 2 canciones para la mezcla');
+  if (MED.shuf) for (let i = list.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [list[i], list[j]] = [list[j], list[i]]; }
+  closeSheets(); if (selMode) exitSelect();
+  toast('Buscando la mejor parte de cada canción…', 4000);
+  await medPrep(list.slice(0, 2));
+  MED.on = true; MED.ending = false; MED.ids = new Set(list.map(t => t.id)); MED.list = list.slice(); MED.name = name || '';
+  queue = list.slice(); qi = 0; upNext.length = 0; shufflePick = null; clearPre();
+  await play(queue[0]);
+  medUI(); toast(`Mezcla previa: ${list.length} canciones, ${MED.len} s de cada una`);
+  medPrep(list.slice(2));
+}
+// Empezar el show: sale de la mezcla y pone el setlist completo desde la primera.
+function medShow() {
+  const l = MED.list.filter(t => tracks.includes(t)); medOff();
+  if (!l.length) return;
+  queue = l; qi = 0; shufflePick = null; play(l[0]);
+}
+let medSrc = null, medSources = [];
+function openMed(sel) {
+  const fav = tracks.filter(t => t.fav);
+  medSources = [
+    ...(sel?.length ? [{k:'sel', n:'Lo que seleccionaste', l:sel}] : []),
+    ...playlists.map(p => ({k:'pl:' + p.id, n:p.name, l:plTracks(p)})),
+    ...(fav.length ? [{k:'fav', n:'Favoritas', l:fav}] : []),
+  ].filter(x => x.l.length);
+  if (!medSources.length) return toast('Primero arma una playlist con las canciones del show');
+  const want = sel?.length ? 'sel' : filter.startsWith('pl:') ? filter : ls.get('amx.medSrc', '');
+  medSrc = (medSources.find(x => x.k === want) || medSources[0]).k;
+  const paint = () => {
+    $('#medSrc').innerHTML = medSources.map(x => `<button class="opt${x.k === medSrc ? ' on' : ''}" data-k="${esc(x.k)}"><span>${esc(x.n)}<small>${x.l.length} canci${x.l.length === 1 ? 'ón' : 'ones'} · ~${fmt(Math.max(2, x.l.length) * (MED.len - MED.fade))}</small></span><span class="chk">✓</span></button>`).join('');
+    $$('#medLen button').forEach(b => b.classList.toggle('on', +b.dataset.v === MED.len));
+    $$('#medFade button').forEach(b => b.classList.toggle('on', +b.dataset.v === MED.fade));
+    $('#medLoop').checked = MED.loop; $('#medShuf').checked = MED.shuf;
+  };
+  $('#medSrc').onclick = e => { const b = e.target.closest('[data-k]'); if (b) { medSrc = b.dataset.k; paint(); } };
+  $('#medLen').onclick = e => { const b = e.target.closest('button'); if (b) { MED.len = +b.dataset.v; ls.set('amx.medLen', MED.len); paint(); } };
+  $('#medFade').onclick = e => { const b = e.target.closest('button'); if (b) { MED.fade = +b.dataset.v; ls.set('amx.medFade', MED.fade); paint(); } };
+  $('#medLoop').onchange = e => { MED.loop = e.target.checked; ls.set('amx.medLoop', MED.loop ? '1' : '0'); medUI(); };
+  $('#medShuf').onchange = e => { MED.shuf = e.target.checked; ls.set('amx.medShuf', MED.shuf ? '1' : '0'); };
+  paint(); closeSheets(); openSheet('#medSheet');
+}
+$('#medGo').onclick = () => { const x = medSources.find(s => s.k === medSrc); if (!x) return; if (x.k !== 'sel') ls.set('amx.medSrc', x.k); medStart(x.l.slice(), x.k === 'sel' ? '' : x.n); };
+$('#medNo').onclick = () => closeSheets();
+$('#medExit').onclick = () => { medOff(); toast('Saliste de la mezcla previa; la canción sigue completa'); };
+$('#medShow').onclick = medShow;
+$('#plMed').onclick = () => openMed();
+$('#selMed').onclick = () => openMed(view.filter(t => sel.has(t.id)));
+
+/* ---------- Mezclar a ritmo (BPM) ---------- */
+// Si los BPM son parecidos (±8 %, o el doble/la mitad), la que entra se acelera o frena un poquito para ir al mismo ritmo
+// (sin cambiar el tono), sus golpes se acomodan sobre los de la que sale y, al terminar el fundido, regresa poco a poco a su velocidad normal.
+let bmGlide = false;
+const bmOn = () => ls.get('amx.beatmatch', '0') === '1';
+function bmPlan(ot, nt, old) {
+  if (!bmOn() || !ot?.bpm || !nt?.bpm || !canVolume) return null;
+  const target = ot.bpm * (old.playbackRate || 1);
+  let k = 1; while (nt.bpm * k < target / 1.42) k *= 2; while (nt.bpm * k > target * 1.42) k /= 2;
+  const r = target / (nt.bpm * k);
+  return Math.abs(r - 1) <= 0.08 ? {r, k} : null;
+}
+const wrapPh = x => x - Math.round(x);
+// Arranca la que entra en un punto donde su golpe cae justo cuando cae el de la que sale.
+function bmAlign(ot, nt, old, s0, r) {
+  if (ot.beat == null || nt.beat == null) return s0;
+  const Po = 60 / ot.bpm, Pn = 60 / nt.bpm, ro = old.playbackRate || 1;
+  const phO = ((old.currentTime - ot.beat) / Po) % 1, dtWall = (1 - (phO < 0 ? phO + 1 : phO)) * Po / ro;
+  const x = s0 + dtWall * r - nt.beat, s = nt.beat + Math.ceil(x / Pn) * Pn - dtWall * r;
+  return Math.max(0, s);
+}
+// Durante el fundido corrige el pequeño desfase que queda (lo que tardó en arrancar) acelerando o frenando un pelito.
+function bmNudge() {
+  const {r, k, ot, nt} = fade.bm, o = fade.old, n = audio;
+  if (ot.beat == null || nt.beat == null || o.paused || n.paused) return;
+  const pO = (o.currentTime - ot.beat) / (60 / ot.bpm), pN = (n.currentTime - nt.beat) / (60 / (nt.bpm * k));
+  const d = wrapPh(pO - pN);   // > 0: la nueva va atrás
+  n.playbackRate = Math.abs(d) < 0.03 ? r : r * (1 + Math.max(-0.03, Math.min(0.03, d * 0.12)));
+}
+function bmGlideStep() {
+  const v = audio.playbackRate, nv = Math.abs(v - 1) < 0.004 ? 1 : v + (v < 1 ? 0.004 : -0.004);
+  audio.playbackRate = nv; if (nv === 1) bmGlide = false;
+}
+
+/* ---------- Fundir también el video ---------- */
+// El video que sale se queda encima y se desvanece mientras entra el nuevo (opcional; gasta un poco más).
+const video2 = $('#video2'), VX = { on:false };
+function vxStart(oldU, dur) {
+  if (ls.get('amx.vfade', '0') !== '1' || saverOn || document.hidden || !$('#full').classList.contains('open')) return;
+  if (!video.getAttribute('src') || video.hidden || video.readyState < 2 || !oldU?.v) return;
+  try {
+    const st = $('#stage').getBoundingClientRect(), r = video.getBoundingClientRect();
+    Object.assign(video2.style, {left: r.left - st.left + 'px', top: r.top - st.top + 'px', width: r.width + 'px', height: r.height + 'px', transition: 'none', opacity: '1'});
+    const c = document.createElement('canvas'), w = Math.min(640, video.videoWidth || 640);
+    c.width = w; c.height = Math.round(w * (video.videoHeight || 360) / (video.videoWidth || 640));
+    c.getContext('2d').drawImage(video, 0, 0, c.width, c.height); video2.poster = c.toDataURL('image/jpeg', 0.7);   // tapa el hueco mientras carga
+  } catch {}
+  VX.on = true; video2.hidden = false;
+  video2.src = oldU.v; video2.playbackRate = video.playbackRate || 1;
+  try { video2.currentTime = video.currentTime + 0.15; } catch {}
+  video2.play().catch(() => {});
+  requestAnimationFrame(() => requestAnimationFrame(() => { if (VX.on) { video2.style.transition = `opacity ${dur}s linear`; video2.style.opacity = '0'; } }));
+}
+function vxEnd() {
+  if (!VX.on) return; VX.on = false;
+  video2.pause(); video2.removeAttribute('src'); video2.removeAttribute('poster'); video2.load(); video2.hidden = true;
+}
+
 
 /* ---------- eventos de los dos <audio> ---------- */
 for (const el of [$('#audioA'), $('#audioB')]) {
@@ -2197,11 +2458,13 @@ for (const el of [$('#audioA'), $('#audioB')]) {
     if ('mediaSession' in navigator && 'setPositionState' in navigator.mediaSession && isFinite(m.duration)) {
       try { navigator.mediaSession.setPositionState({duration:m.duration, position:Math.min(m.currentTime, m.duration), playbackRate:m.playbackRate}); } catch {}
     }
-    if (autoMix && !repeat && !fade && !m.paused && m.duration && current && sleep.mode !== 'end') {
-      const end = trackEnd(m, current);
-      if (fadeDur > 0 && canVolume ? m.currentTime >= end - fadeDur : m.currentTime >= end - 0.25) crossfade(false);
+    if (bmGlide && !fade && !m.paused) bmGlideStep();
+    if (MED.on && !MED.loop && !fade && !m.paused && m.duration && current && medLast()) medTail(m);
+    else if ((autoMix || MED.on) && !(repeat && !MED.on) && !fade && !m.paused && m.duration && current && sleep.mode !== 'end') {
+      const end = trackEnd(m, current), fl = fadeLen();
+      if (fl > 0 && canVolume ? m.currentTime >= end - fl : m.currentTime >= end - 0.25) crossfade(false);
       // la siguiente se prepara aquí y no con un temporizador, que con la pantalla bloqueada se frena
-      else if (canVolume && fadeDur > 0 && m.currentTime >= end - fadeDur - 30 && pre?.id !== peekNext()?.id) preloadNext();
+      else if (canVolume && fl > 0 && m.currentTime >= end - fl - 30 && pre?.id !== peekNext()?.id) preloadNext();
     }
   });
 }
@@ -2219,7 +2482,7 @@ function onBack() {
   }
 }
 document.addEventListener('visibilitychange', () => {
-  if (document.hidden) { vReturn.forEach(clearTimeout); if (!document.pictureInPictureElement) video.pause(); }
+  if (document.hidden) { vReturn.forEach(clearTimeout); vxEnd(); if (!document.pictureInPictureElement) video.pause(); }
   else onBack();
 });
 window.addEventListener('pagehide', () => { if (!document.pictureInPictureElement) video.pause(); });
@@ -2264,14 +2527,26 @@ async function updateMediaSession() {
   const art = [];
   if (current.thumb === true) { const b = await DB.get('thumbs', current.id); if (b) art.push({src: await blobToDataUrl(b), sizes:'480x480', type:b.type || 'image/jpeg'}); }
   art.push({src: new URL('icons/icon-512.png', location.href).href, sizes:'512x512', type:'image/png'});
-  try { navigator.mediaSession.metadata = new MediaMetadata({title: current.title, artist: current.artist || (current.bpm ? `${current.bpm} BPM${current.key ? ' · ' + current.key : ''}` : 'AutoMix MX'), album:'AutoMix MX', artwork: art}); } catch {}
+  try { navigator.mediaSession.metadata = new MediaMetadata({title: (lockMode() === 'fav' && current.fav ? '⭐ ' : '') + current.title, artist: current.artist || (current.bpm ? `${current.bpm} BPM${current.key ? ' · ' + current.key : ''}` : 'AutoMix MX'), album:'AutoMix MX', artwork: art}); } catch {}
+}
+/* Botones de la pantalla bloqueada. Apple solo deja dos al lado de play: o canción anterior/siguiente, o saltar 10 s.
+   No se pueden agregar botones nuevos, así que "Favorita" usa el botón de atrás para marcarla (y la ⭐ sale en el título). */
+const lockMode = () => ls.get('amx.lockBtns', 'tracks');
+function setLockBtns() {
+  if (!('mediaSession' in navigator)) return;
+  const set = (a, f) => { try { navigator.mediaSession.setActionHandler(a, f); } catch {} }, m = lockMode();
+  const back = d => { audio.currentTime = Math.max(0, audio.currentTime - (d?.seekOffset || 10)); }, fwd = d => { audio.currentTime = Math.min(audio.duration || 1e9, audio.currentTime + (d?.seekOffset || 10)); };
+  const seek = m === 'seek' || !isIOS;   // en Android y compu caben todos
+  set('seekbackward', seek ? back : null); set('seekforward', seek ? fwd : null);
+  const tracksBtns = !(isIOS && m === 'seek');
+  set('previoustrack', !tracksBtns ? null : m === 'fav' ? () => { if (current) toggleFav(current).then(updateMediaSession); } : prev);
+  set('nexttrack', tracksBtns ? () => next() : null);
 }
 const blobToDataUrl = b => new Promise(r => { const fr = new FileReader(); fr.onload = () => r(fr.result); fr.readAsDataURL(b); });
 if ('mediaSession' in navigator) {
   const set = (a, f) => { try { navigator.mediaSession.setActionHandler(a, f); } catch {} };
   set('play', () => audio.play()); set('pause', () => { finishFade(); audio.pause(); });
-  set('previoustrack', prev); set('nexttrack', () => next());
-  if (!isIOS) { set('seekbackward', d => { audio.currentTime -= d.seekOffset || 10; }); set('seekforward', d => { audio.currentTime += d.seekOffset || 10; }); }
+  setLockBtns();
   set('stop', () => { finishFade(); audio.pause(); });
   set('seekto', d => { audio.currentTime = d.seekTime; });
 }
@@ -3155,9 +3430,7 @@ async function aiSeparate(L, R, signal) {
 /* ---- MP3 (LAME) ---- */
 function loadScript(src) { return new Promise((res, rej) => { const s = document.createElement('script'); s.src = src; s.onload = res; s.onerror = () => rej(new Error('No pude cargar ' + src)); document.head.appendChild(s); }); }
 async function encodeMp3(l, r, sr, onP, signal) {
-  if (!window.lamejs) for (const src of [window.AMX_LAME_URL || 'vendor/lame.min.js', 'https://cdn.jsdelivr.net/npm/lamejs@1.2.1/lame.min.js', 'https://unpkg.com/lamejs@1.2.1/lame.min.js']) {
-    try { await loadScript(src); if (window.lamejs) break; } catch (e) { console.warn(e); } }
-  if (!window.lamejs) throw new Error('No pude cargar el codificador MP3. Revisa tu internet.');
+  await loadLame();
   const enc = new lamejs.Mp3Encoder(2, sr, 192), n = l.length, B = 1152 * 32, a = new Int16Array(B), b = new Int16Array(B), parts = [];
   for (let i = 0, k = 0; i < n; i += B, k++) {
     const m = Math.min(B, n - i);
@@ -3719,7 +3992,7 @@ async function partyUI() {
   $('#party').classList.toggle('paused', audio.paused);
   $('#party').style.setProperty('--bpm', current.bpm || 120);
   $('#pTitle').textContent = current.title; $('#pArtist').textContent = current.artist || (current.kind === 'video' ? 'Video' : '');
-  $('#pTags').innerHTML = [current.bpm && `${current.bpm} BPM`, current.key, autoMix && 'Auto Mix'].filter(Boolean).map(x => `<span>${esc(x)}</span>`).join('');
+  $('#pTags').innerHTML = [current.bpm && `${current.bpm} BPM`, current.key, MED.on ? 'Mezcla previa' : autoMix && 'Auto Mix', REC.on && '● Grabando'].filter(Boolean).map(x => `<span>${esc(x)}</span>`).join('');
   thumbOf($('#pArt'), current);
   const u = current.thumb === true ? await thumbUrl(current) : null;
   $('#pBg').className = 'pbg' + (u ? '' : ' ' + gradient(current)); $('#pBg').style.backgroundImage = u ? `url("${u}")` : '';
@@ -3732,10 +4005,110 @@ $('#pMix').onclick = () => $('#mixBtn').click();
 $('#partyBtn').onclick = openParty;
 document.addEventListener('fullscreenchange', () => { if (!document.fullscreenElement && PT.on && !isIOS) {} });
 
+/* ===================== Grabar la mezcla en MP3 ===================== */
+// Graba lo que sale de las bocinas (después del ecualizador, antes del volumen) y lo va pasando a MP3 en pedacitos,
+// así una sesión larga no se come la memoria. Las pausas no se graban.
+const REC = { on:false, node:null, enc:null, parts:[], secs:0, timer:0 };
+async function loadLame() {
+  if (!window.lamejs) for (const src of [window.AMX_LAME_URL || 'vendor/lame.min.js', 'https://cdn.jsdelivr.net/npm/lamejs@1.2.1/lame.min.js', 'https://unpkg.com/lamejs@1.2.1/lame.min.js']) {
+    try { await loadScript(src); if (window.lamejs) break; } catch (e) { console.warn(e); } }
+  if (!window.lamejs) throw new Error('No pude cargar el codificador MP3. Revisa tu internet.');
+}
+async function recStart() {
+  if (REC.on) return;
+  if (!fxAllowed()) return toast(isIOS ? 'Para grabar en iPhone prende "Ecualizador y volumen en iPhone" en Ajustes' : 'Este navegador no deja grabar el audio', 4500);
+  if (!initFX()) return toast('No se pudo preparar el audio');
+  try { await loadLame(); } catch (e) { return toast(e.message); }
+  const ctx = FX.ctx, n = ctx.createScriptProcessor(4096, 2, 2), enc = new lamejs.Mp3Encoder(2, ctx.sampleRate, 160);
+  const A = new Int16Array(4096), B = new Int16Array(4096), q = x => x > 1 ? 32767 : x < -1 ? -32768 : x * 32767;
+  Object.assign(REC, {on:true, node:n, enc, parts:[], secs:0});
+  n.onaudioprocess = e => {
+    if (!REC.on || (audio.paused && !fade)) return;
+    const l = e.inputBuffer.getChannelData(0), r = e.inputBuffer.numberOfChannels > 1 ? e.inputBuffer.getChannelData(1) : l, m = l.length;
+    for (let i = 0; i < m; i++) { A[i] = q(l[i]); B[i] = q(r[i]); }
+    const o = enc.encodeBuffer(A.subarray(0, m), B.subarray(0, m)); if (o.length) REC.parts.push(new Uint8Array(o));
+    REC.secs += m / ctx.sampleRate;
+  };
+  FX.lim.connect(n); n.connect(ctx.destination);   // su salida va en silencio; solo escucha
+  ctx.resume().catch(() => {});
+  REC.timer = setInterval(recUI, 1000); recUI();
+  toast('Grabando la mezcla. Toca el botón rojo de arriba para terminar.', 3500);
+}
+async function recStop(discard) {
+  if (!REC.on) return;
+  REC.on = false; clearInterval(REC.timer);
+  try { FX.lim.disconnect(REC.node); } catch {} try { REC.node.disconnect(); } catch {} REC.node.onaudioprocess = null;
+  const f = REC.enc.flush(); if (f.length) REC.parts.push(new Uint8Array(f));
+  const secs = REC.secs, blob = new Blob(REC.parts, {type: 'audio/mpeg'}); REC.parts = []; REC.enc = null; recUI();
+  if (discard || secs < 2) return toast('No se grabó nada (la música estaba en pausa)');
+  const d = new Date(), stamp = `${d.toISOString().slice(0, 10)} ${String(d.getHours()).padStart(2, '0')}-${String(d.getMinutes()).padStart(2, '0')}`;
+  toast(`Mezcla grabada: ${fmt(secs)} · ${fmtSize(blob.size)}`, 3500);
+  offerDownload(blob, `Mezcla AutoMix ${stamp}.mp3`);
+}
+function recUI() {
+  $('#recBadge').hidden = !REC.on; $('#recTime').textContent = 'REC ' + fmt(REC.secs);
+  $('#recQ').classList.toggle('on', REC.on);
+  $('#recQTxt').innerHTML = REC.on ? `Detener y guardar<small>Llevas ${fmt(REC.secs)} grabados</small>` : 'Grabar en MP3<small>Graba lo que va sonando, con fundidos y ecualizador, para compartirlo</small>';
+  const s = $('#sRec'); if (s) s.querySelector('.val').textContent = REC.on ? 'Detener ›' : '›';
+}
+const recToggle = () => REC.on ? recStop() : recStart();
+$('#recQ').onclick = () => { closeSheets(); recToggle(); };
+$('#recBadge').onclick = () => recStop();
+addEventListener('beforeunload', e => { if (REC.on) { e.preventDefault(); e.returnValue = ''; } });
+
+/* ===================== Historial de fiestas ===================== */
+const HIST_KEY = 'amx.hist';
+let hist = (() => { try { const a = JSON.parse(ls.get(HIST_KEY, '[]')); return Array.isArray(a) ? a : []; } catch { return []; } })();
+const saveHist = () => ls.set(HIST_KEY, JSON.stringify(hist));
+function histLog(t) {
+  if (!t || MED.on) return;   // los pedacitos de la mezcla previa no cuentan
+  const now = Date.now(); let s = hist[0];
+  if (!s || now - s.t1 > 4 * 3600e3) { s = {id: newId(), t0: now, t1: now, party: false, items: []}; hist.unshift(s); if (hist.length > 60) hist.length = 60; }
+  s.t1 = now; if (PT.on) s.party = true;
+  if (s.items[s.items.length - 1]?.[0] !== t.id) { s.items.push([t.id, t.title, t.artist || '', now]); if (s.items.length > 500) s.items.shift(); }
+  saveHist();
+}
+const hTime = ms => new Date(ms).toLocaleTimeString('es-MX', {hour: 'numeric', minute: '2-digit'});
+const hName = s => s.name || `${s.party ? 'Fiesta' : 'Sesión'} del ${new Date(s.t0).toLocaleDateString('es-MX', {weekday: 'short', day: 'numeric', month: 'short'})}`;
+function renderHist() {
+  const box = $('#histBox');
+  if (!hist.length) { box.innerHTML = '<div class="optgroup"><div class="opt dfile"><span>Todavía no hay nada. Desde ahora se va guardando lo que suena.</span></div></div>'; return; }
+  box.innerHTML = hist.map((s, i) => `<div class="hsess" data-i="${i}"><button class="hhead"><span><b>${esc(hName(s))}</b><small>${s.items.length} canci${s.items.length === 1 ? 'ón' : 'ones'} · ${hTime(s.t0)} – ${hTime(s.t1)}</small></span>›</button>
+    <div class="hitems">${s.items.map(x => `<div><time>${hTime(x[3])}</time><span>${esc(x[1])}${x[2] ? ` <small style="color:var(--ink2)">· ${esc(x[2])}</small>` : ''}</span></div>`).join('')}</div>
+    <div class="hacts"><button data-a="pl">Hacer playlist</button><button data-a="play">▶ Poner otra vez</button><button data-a="ren">Renombrar</button><button data-a="del" class="danger">Borrar</button></div></div>`).join('');
+}
+$('#histBox').onclick = async e => {
+  const w = e.target.closest('.hsess'); if (!w) return; const s = hist[+w.dataset.i]; if (!s) return;
+  if (e.target.closest('.hhead')) return w.classList.toggle('open');
+  const a = e.target.closest('[data-a]')?.dataset.a; if (!a) return;
+  const list = [...new Set(s.items.map(x => x[0]))].map(id => tracks.find(t => t.id === id)).filter(Boolean);
+  if (a === 'pl') { if (!list.length) return toast('Esas canciones ya no están en tu biblioteca');
+    const p = {id: newId(), name: hName(s), ids: list.map(t => t.id)}; playlists.push(p); savePl(); toast(`Playlist "${p.name}" creada`); }
+  else if (a === 'play') { if (!list.length) return toast('Esas canciones ya no están en tu biblioteca'); closeSheets(); playFrom(list, list[0]); }
+  else if (a === 'ren') { const n = await askName('Nombre de la fiesta', hName(s)); if (n) { s.name = n; saveHist(); } openHist(); }
+  else if (a === 'del') { hist.splice(+w.dataset.i, 1); saveHist(); renderHist(); }
+};
+function openHist() { renderHist(); closeSheets(); openSheet('#histSheet'); }
+$('#histDone').onclick = closeSheets;
+$('#histClr').onclick = () => { if (!hist.length) return; ask('¿Borrar todo el historial de fiestas? Tus canciones no se borran.', 'Borrar', () => { hist = []; saveHist(); toast('Historial borrado'); }, true); };
+
+/* ===================== Ahorro de batería ===================== */
+const saverActive = () => { const m = ls.get('amx.saver', '0'); return m === '1' || (m === 'auto' && batLow); };
+function applySaver() {
+  const was = saverOn; saverOn = saverActive(); applyLook();
+  if (was === saverOn) return;
+  if (saverOn) vxEnd();
+  attachVideo(); updateUI(); if (!saverOn && visOn) visLoop();
+  if (ls.get('amx.saver', '0') === 'auto') toast(saverOn ? 'Batería baja: ahorro de batería prendido' : 'Ahorro de batería apagado');
+}
+navigator.getBattery?.().then(b => { const f = () => { batLow = !b.charging && b.level <= 0.2; applySaver(); };
+  b.addEventListener('levelchange', f); b.addEventListener('chargingchange', f); f(); }).catch(() => {});
+
 /* ===================== Configuración ===================== */
 const ACCENTS = [['#fa2d48', '#ff375f'], ['#0a84ff', '#0a84ff'], ['#30b158', '#32d74b'], ['#ff9500', '#ff9f0a'], ['#af52de', '#bf5af2'], ['#ff2d92', '#ff375f']];
 function applyLook() {
-  const r = document.documentElement, th = ls.get('amx.theme', 'auto'), ac = +ls.get('amx.accent', 0) || 0, gl = ls.get('amx.glass', 'normal');
+  const r = document.documentElement, th = ls.get('amx.theme', 'auto'), ac = +ls.get('amx.accent', 0) || 0, gl = saverOn ? 'low' : ls.get('amx.glass', 'normal');
+  r.toggleAttribute('data-saver', saverOn);
   if (th === 'auto') r.removeAttribute('data-theme'); else r.dataset.theme = th;
   if (gl === 'normal') r.removeAttribute('data-glass'); else r.dataset.glass = gl;
   if (ac) { const dark = th === 'dark' || (th === 'auto' && matchMedia('(prefers-color-scheme: dark)').matches);
@@ -3746,7 +4119,7 @@ function applyLook() {
 }
 matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change', applyLook);
 applyLook();
-const APP_VERSION = '3.5 · 7 dic 2026';
+const APP_VERSION = '3.8 · 19 dic 2026';
 const IC = (bg, path) => `<span class="ico" style="background:${bg}"><svg viewBox="0 0 24 24"><path d="${path}"/></svg></span>`;
 const P_FADE = 'M2 18 12 6v12zm10 0 10-12v12z', P_MIX = 'M7 7h10v3l4-4-4-4v3H5v6h2zm10 10H7v-3l-4 4 4 4v-3h12v-6h-2z', P_EQ = 'M5 3h2v6h2v2H3V9h2zm2 10v8H5v-8zm4-10h2v10h2v2H9v-2h2zm2 14v4h-2v-4zm4-14h2v2h2v2h-6V5h2zm2 6v12h-2V9z',
   P_VOL = 'M4 9h4l5-4v14l-5-4H4zm12.5 3a4.5 4.5 0 0 0-2.5-4v8a4.5 4.5 0 0 0 2.5-4z', P_DRIVE = 'M7.7 3h8.6l6.2 10.8-4.3 7.2H5.8l-4.3-7.2zm1.2 2L4 13.5 6.5 18 11.4 9.5zm6.2 0h-3.6l7.4 12.8 2-3.3zM8.6 19h8.8l-2-3.5H10.6z',
@@ -3755,6 +4128,8 @@ const P_FADE = 'M2 18 12 6v12zm10 0 10-12v12z', P_MIX = 'M7 7h10v3l4-4-4-4v3H5v6
   P_DROP = 'M12 2s7 8 7 13a7 7 0 0 1-14 0c0-5 7-13 7-13z', P_GLASS = 'M4 4h16v16H4zm2 2v12h12V6z', P_UP = 'M11 16V7.8L7.4 11.4 6 10l6-6 6 6-1.4 1.4L13 7.8V16zm-6 2h14v2H5z',
   P_DOWN = 'M13 4v8.2l3.6-3.6L18 10l-6 6-6-6 1.4-1.4 3.6 3.6V4zM5 18h14v2H5z', P_INFO = 'M11 10h2v7h-2zm0-3h2v2h-2zm1-5a10 10 0 1 1 0 20 10 10 0 0 1 0-20z', P_CHART = 'M4 20V10h3v10zm6 0V4h3v16zm6 0v-7h3v7z',
   P_REFRESH = 'M17.6 6.4A8 8 0 1 0 20 12h-2a6 6 0 1 1-1.8-4.2L13 11h7V4z', P_PARTY = 'M3 21 9 6l9 9zm9-18 1 3m4 0 2-2m0 6 3-1';
+const P_REC = 'M12 6a6 6 0 1 1 0 12 6 6 0 0 1 0-12z', P_CLOCK = 'M12 2a10 10 0 1 1 0 20 10 10 0 0 1 0-20zm-1 5v6l5 3 1-1.7-4-2.3V7z',
+  P_LOCK = 'M7 10V7a5 5 0 0 1 10 0v3h1a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V11a1 1 0 0 1 1-1zm2 0h6V7a3 3 0 0 0-6 0z', P_BATT = 'M9 2h6v2h2a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1h2zm-1 12v6h8v-6z';
 const sumSize = list => list.reduce((s, t) => s + (t.size || 0), 0);
 const P_PEN = 'M3 17.3V21h3.7L17.8 9.9l-3.7-3.7zM20.7 7a1 1 0 0 0 0-1.4l-2.3-2.3a1 1 0 0 0-1.4 0l-1.8 1.8 3.7 3.7z';
 async function iaCacheSize() { try { const c = await caches.open('amx-ia'); const ks = await c.keys(); let n = 0; for (const k of ks) { const r = await c.match(k); n += +(r.headers.get('content-length') || 0) || (await r.clone().blob()).size; } return n; } catch { return 0; } }
@@ -3771,8 +4146,16 @@ async function renderSettings() {
     <label class="opt">${IC('#ff9500', P_FADE)}<span>Duración del fundido</span><select id="sFade">${[0, 3, 5, 8, 12].map(v => `<option value="${v}" ${v === fadeDur ? 'selected' : ''}>${v ? v + ' segundos' : 'Sin fundido'}</option>`).join('')}</select></label>
     <label class="opt">${IC('#34c759', P_VOL)}<span>Volumen parejo<small>${canVolume ? 'Ninguna canción suena más fuerte que otra' : 'En iPhone Apple no deja cambiar el volumen desde una app web'}</small></span><input type="checkbox" class="tgl" id="sNorm" ${normOn ? 'checked' : ''} ${canVolume ? '' : 'disabled'}></label>
     ${isIOS ? `<label class="opt">${IC('#ff2d55', P_EQ)}<span>Ecualizador y volumen en iPhone<small>Prueba: activa EQ, volumen y fundidos. Si la música se corta con la pantalla bloqueada, apágalo.</small></span><input type="checkbox" class="tgl" id="sIosFx" ${iosFX ? 'checked' : ''}></label>` : ''}
+    <label class="opt">${IC('#5856d6', P_MIX)}<span>Mezclar a ritmo (BPM)<small>${canVolume ? 'Si dos canciones van a un ritmo parecido, la que entra se ajusta para que los golpes caigan juntos' : 'En iPhone necesita el ecualizador prendido'}</small></span><input type="checkbox" class="tgl" id="sBeat" ${bmOn() ? 'checked' : ''} ${canVolume ? '' : 'disabled'}></label>
     <button class="opt" id="sEq">${IC('#ff2d55', P_EQ)}<span>Ecualizador y modos</span><span class="val">${eqLabel()} ›</span></button>
   </div></div>
+  <div><h2>Shows y fiestas</h2><div class="optgroup">
+    <button class="opt" id="sMed">${IC('#ff2d55', P_MIX)}<span>Mezcla previa al show<small>La mejor parte de cada canción del show, mientras preparas todo</small></span><span class="val">›</span></button>
+    <button class="opt" id="sRec">${IC('#ff3b30', P_REC)}<span>Grabar la mezcla en MP3<small>${fxAllowed() ? 'Graba lo que va sonando para compartirlo' : 'En iPhone necesita el ecualizador prendido'}</small></span><span class="val">${REC.on ? 'Detener ›' : '›'}</span></button>
+    <button class="opt" id="sHist">${IC('#af52de', P_CLOCK)}<span>Historial de fiestas<small>Lo que sonó en cada fiesta</small></span><span class="val">${hist.length} ›</span></button>
+    <label class="opt">${IC('#0a84ff', P_GLASS)}<span>Fundir también el video<small>El video que sale se desvanece mientras entra el nuevo. Gasta un poco más de batería.</small></span><input type="checkbox" class="tgl" id="sVfade" ${ls.get('amx.vfade', '0') === '1' ? 'checked' : ''}></label>
+    <div class="opt">${IC('#8e8e93', P_LOCK)}<span>Botones con el cel bloqueado<small>${isIOS ? 'El iPhone solo deja dos botones junto a play' : 'Junto a play'}</small></span>${seg('sLock', lockMode(), [['tracks', '⏮ ⏭'], ['seek', '±10 s'], ['fav', '⭐ ⏭']])}</div>
+  </div><p class="help">⭐ ⏭: con el cel bloqueado, el botón de atrás marca la canción como favorita.</p></div>
   <div><h2>Nombres</h2><div class="optgroup">
     <label class="opt">${IC('#ff9500', P_PEN)}<span>Limpiar nombres de un jalón<small>Quita "(Official Video)", "y2mate", "HD"… y separa "Artista - Canción"</small></span><input type="checkbox" class="tgl" id="sTidy" ${ls.get('amx.tidyOn', '0') === '1' ? 'checked' : ''}></label>
     ${ls.get('amx.tidyOn', '0') === '1' ? `<label class="opt">${IC('#ff9500', P_PEN)}<span>Limpiar también lo nuevo<small>Al agregar o bajar de Drive</small></span><input type="checkbox" class="tgl" id="sTidyAuto" ${autoTidy() ? 'checked' : ''}></label>
@@ -3806,6 +4189,7 @@ async function renderSettings() {
     <div class="opt">${IC('#ff9500', P_SUN)}<span>Tema</span>${seg('sTheme', th, [['auto', 'Auto'], ['light', 'Claro'], ['dark', 'Oscuro']])}</div>
     <div class="opt">${IC('var(--accent)', P_DROP)}<span>Color</span><div class="swatches" id="sAccent">${ACCENTS.map((c, i) => `<button data-i="${i}" class="${i === ac ? 'on' : ''}" style="background:${c[0]};color:${c[0]}" aria-label="Color ${i + 1}"></button>`).join('')}</div></div>
     <div class="opt">${IC('#64d2ff', P_GLASS)}<span>Efecto glass<small>Ligero = más fluido en celulares viejos</small></span>${seg('sGlass', gl, [['low', 'Ligero'], ['normal', 'Normal'], ['max', 'Máximo']])}</div>
+    <div class="opt">${IC('#34c759', P_BATT)}<span>Ahorro de batería<small>Videos como solo audio, sin animaciones ni visualizador, y el análisis espera a que pauses${saverOn ? ' · <b>prendido</b>' : ''}</small></span>${seg('sSaver', ls.get('amx.saver', '0'), [['0', 'Apagado'], ['1', 'Siempre'], ...(navigator.getBattery ? [['auto', 'Al 20 %']] : [])])}</div>
   </div></div>
   <div><h2>Más</h2><div class="optgroup">
     <button class="opt" id="sStats">${IC('#ff2d55', P_CHART)}<span>Tus estadísticas</span><span class="val">›</span></button>
@@ -3825,6 +4209,13 @@ async function renderSettings() {
   on('sFade', 'onchange', e => setFade(+e.target.value));
   on('sNorm', 'onchange', e => setNorm(e.target.checked));
   on('sEq', 'onclick', () => openSheet('#eqSheet'));
+  on('sBeat', 'onchange', e => { ls.set('amx.beatmatch', e.target.checked ? '1' : '0'); if (e.target.checked) tracks.forEach(wantAnalysis); });
+  on('sMed', 'onclick', () => openMed());
+  on('sRec', 'onclick', () => { recToggle(); setTimeout(renderSettings, 300); });
+  on('sHist', 'onclick', openHist);
+  on('sVfade', 'onchange', e => { ls.set('amx.vfade', e.target.checked ? '1' : '0'); if (!e.target.checked) vxEnd(); });
+  el.querySelectorAll('#sLock button').forEach(b => b.onclick = () => { ls.set('amx.lockBtns', b.dataset.v); setLockBtns(); updateMediaSession(); renderSettings(); });
+  el.querySelectorAll('#sSaver button').forEach(b => b.onclick = () => { ls.set('amx.saver', b.dataset.v); applySaver(); renderSettings(); });
   on('sIosFx', 'onchange', e => { ls.set('amx.iosfx', e.target.checked ? '1' : '0'); toast(e.target.checked ? 'Prendido. Reiniciando la app…' : 'Apagado. Reiniciando la app…'); setTimeout(() => location.reload(), 900); });
   on('sTidy', 'onchange', e => { ls.set('amx.tidyOn', e.target.checked ? '1' : '0'); renderSettings(); });
   on('sTidyAuto', 'onchange', e => ls.set('amx.tidyAuto', e.target.checked ? '1' : '0'));
@@ -3855,7 +4246,7 @@ async function renderSettings() {
   on('sUpdate', 'onclick', checkUpdate);
   on('sInstall', 'onclick', () => openSheet('#installSheet'));
 }
-const BK_FIELDS = ['title', 'artist', 'fav', 'plays', 'secs', 'lyrics', 'played', 'bpm', 'key', 'startAt', 'effDur', 'tags'];
+const BK_FIELDS = ['title', 'artist', 'fav', 'plays', 'secs', 'lyrics', 'played', 'bpm', 'key', 'startAt', 'effDur', 'tags', 'hook', 'beat'];
 function exportBackup() {
   const settings = {}; try { for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k.startsWith('amx.') && !/driveQueue|driveClient|iosTip|playlists/.test(k)) settings[k] = localStorage.getItem(k); } } catch {}
   const key = id => { const t = tracks.find(x => x.id === id); return t ? (t.driveId ? 'd:' + t.driveId : t.name + '|' + t.size) : null; };
@@ -3955,8 +4346,8 @@ function plBar() {
   $('#plbar').hidden = !p; if (!p) return;
   $('#plName').textContent = p.name;
 }
-$('#plPlay').onclick = () => { const l = view.slice(); if (!l.length) return toast('Esta playlist está vacía. Toca "Seleccionar" en Todo para agregarle.'); queue = l; qi = 0; shufflePick = null; play(l[0]); };
-$('#plShuffle').onclick = () => { const l = view.slice(); if (!l.length) return; if (!shuffle) $('#shuffleBtn').click(); queue = l; qi = Math.floor(Math.random() * l.length); shufflePick = null; play(l[qi]); };
+$('#plPlay').onclick = () => { const l = view.slice(); if (!l.length) return toast('Esta playlist está vacía. Toca "Seleccionar" en Todo para agregarle.'); medOff(); queue = l; qi = 0; shufflePick = null; play(l[0]); };
+$('#plShuffle').onclick = () => { const l = view.slice(); if (!l.length) return; medOff(); if (!shuffle) $('#shuffleBtn').click(); queue = l; qi = Math.floor(Math.random() * l.length); shufflePick = null; play(l[qi]); };
 $('#plRename').onclick = async () => { const p = plById(filter.slice(3)); if (!p) return; const n = await askName('Renombrar playlist', p.name); if (n) { p.name = n; savePl(); } };
 $('#plDel').onclick = () => { const p = plById(filter.slice(3)); if (!p) return;
   ask(`¿Borrar la playlist "${p.name}"? Tus canciones y videos no se borran.`, 'Borrar', () => { playlists = playlists.filter(x => x !== p); setFilter('all'); savePl(); toast('Playlist borrada'); }); };
@@ -3996,7 +4387,7 @@ $('#selTidy').onclick = () => { const l = selList(); exitSelect(); tidyAsk(l); }
 $('#selAud').onclick = () => { const l = selList().filter(canToAudio);
   if (!l.length) return toast('Ninguno de esos se puede pasar a audio (ya son canciones)');
   ask(`¿Pasar ${l.length} video${l.length === 1 ? '' : 's'} a solo audio? Liberas como ${fmtSize(sumSize(l) * 0.88)}.`, 'Pasar a audio', () => { exitSelect(); convertToAudio(l); }); };
-$('#selPlay').onclick = () => { const l = view.filter(t => sel.has(t.id)); queue = l; qi = 0; shufflePick = null; play(l[0]); exitSelect(); };
+$('#selPlay').onclick = () => { const l = view.filter(t => sel.has(t.id)); medOff(); queue = l; qi = 0; shufflePick = null; play(l[0]); exitSelect(); };
 $('#selRm').onclick = () => { const p = plById(filter.slice(3)); if (!p) return; const n = sel.size; p.ids = p.ids.filter(i => !sel.has(i)); savePl(); exitSelect(); refresh(); toast(`${n} quitad${n === 1 ? 'a' : 'as'} de "${p.name}"`); };
 $('#selDel').onclick = () => { const l = selList();
   const go = async () => { exitSelect(); await deleteTracks(l); toast(`${l.length} eliminad${l.length === 1 ? 'o' : 'os'}`); };
