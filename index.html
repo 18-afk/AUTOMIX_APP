@@ -528,6 +528,13 @@ input[type=range]:disabled{opacity:.4}
 .crumbs span{color:var(--ink3)}
 .dlist{max-height:44vh;overflow-y:auto;border-radius:16px;background:var(--lg-bg)}
 .dlist .opt svg{color:#4285f4}
+#yt .dlist .opt svg{color:var(--accent);flex:none}
+#yt a:not(.opt){color:var(--accent);font-weight:600}
+#yt a.opt{color:inherit;text-decoration:none}
+#yt .opt>span{flex:1;min-width:0;overflow-wrap:anywhere}#yt .opt>small,#yt .opt>.tgl{flex:none}
+#yt .drvsum,#yt .btnrow{margin:0}
+.spbox.ytbox{max-height:min(52vh,calc(88dvh - 310px));min-height:120px}
+.ytlegal{font-size:12px;color:var(--ink2)}.ytlegal summary{cursor:pointer}.ytlegal p{margin:6px 0 0}
 .drvsum{font-size:14px;color:var(--ink2)}
 .drvsum b{color:var(--ink)}
 .field{display:grid;gap:6px;font-size:14px;font-weight:600}
@@ -975,6 +982,7 @@ body.selmode .listwrap{padding-bottom:calc(140px + var(--safe-b))}
     <button class="opt" id="pickFiles"><svg viewBox="0 0 24 24"><path d="M6 2h8l6 6v14H4V2zm7 1.5V9h5.5z"/></svg><span>Elegir archivos<small>Música o videos, varios a la vez</small></span></button>
     <button class="opt" id="pickFolder"><svg viewBox="0 0 24 24"><path d="M10 4l2 2h8a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z"/></svg><span>Elegir una carpeta completa<small>En la compu</small></span></button>
     <button class="opt" id="pickDrive"><svg viewBox="0 0 24 24"><path d="M7.7 3h8.6l6.2 10.8-4.3 7.2H5.8l-4.3-7.2zm1.2 2L4 13.5 6.5 18 11.4 9.5zm6.2 0h-3.6l7.4 12.8 2-3.3zM8.6 19h8.8l-2-3.5H10.6z"/></svg><span>Desde Google Drive<small>Elige una carpeta y se bajan solos, uno por uno</small></span></button>
+    <button class="opt" id="pickYT"><svg viewBox="0 0 24 24"><path d="M3 6h12v2H3zm0 5h12v2H3zm0 5h8v2H3zm14-6v5.3A3 3 0 1 0 19 18v-6h3v-2z"/></svg><span>Playlist de YouTube<small>Arma la misma lista con tus canciones y ve cuáles te faltan</small></span></button>
   </div>
 </div></div>
 
@@ -1028,6 +1036,7 @@ body.selmode .listwrap{padding-bottom:calc(140px + var(--safe-b))}
   <div class="btnrow"><button class="btn" id="confirmNo">Cancelar</button><button class="btn primary" id="confirmYes">Eliminar</button></div>
 </div></div>
 
+<div class="sheet" id="ytSheet"><div class="box"><div class="drv" id="yt"></div></div></div>
 <div class="sheet" id="driveSheet"><div class="box"><div class="drv" id="drv"></div></div></div>
 
 <div class="sheet" id="installSheet"><div class="box">
@@ -3550,14 +3559,17 @@ const driveCid = () => (ls.get('amx.driveClient', '') || DRIVE_CLIENT_ID).trim()
 const saveQ = () => ls.set('amx.driveQueue', JSON.stringify(Drive.q));
 const tokenOk = () => Drive.token && Date.now() < Drive.exp;
 const gisLoad = () => Drive.gisP ||= loadScript('https://accounts.google.com/gsi/client').catch(e => { Drive.gisP = null; throw e; });
-function driveAuth() {
+const driveAuth = () => googleAuth('https://www.googleapis.com/auth/drive.readonly').then(r => { Drive.token = r.token; Drive.exp = r.exp; Drive.needAuth = false; });
+function googleAuth(scope, prompt = '') {
   return new Promise((res, rej) => {
     if (!window.google?.accounts?.oauth2) { gisLoad().catch(()=>{}); return rej(new Error('Cargando Google… toca otra vez')); }
-    const c = google.accounts.oauth2.initTokenClient({ client_id: driveCid(), scope: 'https://www.googleapis.com/auth/drive.readonly',
+    const c = google.accounts.oauth2.initTokenClient({ client_id: driveCid(), scope,
       callback: r => { if (r.error) return rej(new Error(r.error_description || r.error));
-        Drive.token = r.access_token; Drive.exp = Date.now() + ((+r.expires_in || 3600) - 90) * 1000; Drive.needAuth = false; res(); },
+        // Google deja despalomear permisos: si falta el que se pidió, se avisa
+        if (!google.accounts.oauth2.hasGrantedAllScopes(r, scope)) return rej(new Error('Falta palomear el permiso en la ventana de Google'));
+        res({token: r.access_token, exp: Date.now() + ((+r.expires_in || 3600) - 90) * 1000}); },
       error_callback: e => rej(new Error(e?.type === 'popup_closed' ? 'Cerraste la ventana de Google' : 'Google no dejó entrar (' + (e?.type || 'error') + ')')) });
-    c.requestAccessToken({prompt: ''});
+    c.requestAccessToken({prompt});
   });
 }
 async function dapi(url, signal) {
@@ -4119,7 +4131,7 @@ function applyLook() {
 }
 matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change', applyLook);
 applyLook();
-const APP_VERSION = '3.8 · 19 dic 2026';
+const APP_VERSION = '3.9 · 24 dic 2026';
 const IC = (bg, path) => `<span class="ico" style="background:${bg}"><svg viewBox="0 0 24 24"><path d="${path}"/></svg></span>`;
 const P_FADE = 'M2 18 12 6v12zm10 0 10-12v12z', P_MIX = 'M7 7h10v3l4-4-4-4v3H5v6h2zm10 10H7v-3l-4 4 4 4v-3h12v-6h-2z', P_EQ = 'M5 3h2v6h2v2H3V9h2zm2 10v8H5v-8zm4-10h2v10h2v2H9v-2h2zm2 14v4h-2v-4zm4-14h2v2h2v2h-6V5h2zm2 6v12h-2V9z',
   P_VOL = 'M4 9h4l5-4v14l-5-4H4zm12.5 3a4.5 4.5 0 0 0-2.5-4v8a4.5 4.5 0 0 0 2.5-4z', P_DRIVE = 'M7.7 3h8.6l6.2 10.8-4.3 7.2H5.8l-4.3-7.2zm1.2 2L4 13.5 6.5 18 11.4 9.5zm6.2 0h-3.6l7.4 12.8 2-3.3zM8.6 19h8.8l-2-3.5H10.6z',
@@ -4167,6 +4179,10 @@ async function renderSettings() {
     <button class="opt" id="sDrvOpen">${IC('#fbbc04', P_BOX)}<span>Carpeta<small>${esc(folder)}</small></span><span class="val">Abrir ›</span></button>
     <div class="opt">${IC('#34a853', P_DOWN)}<span>Cómo bajar los videos</span>${seg('sDrvMode', Drive.mode, [['video', 'Video'], ['lite', 'Ligero'], ['audio', 'Solo audio']])}</div>
     <label class="opt">${IC('#0a84ff', P_WIFI)}<span>Bajar solo con WiFi<small>${navigator.connection?.type !== undefined ? 'Se pausa si estás con datos' : 'Tu navegador no avisa si usas datos; desconéctalos tú en Ajustes'}</small></span><input type="checkbox" class="tgl" id="sWifi" ${ls.get('amx.driveWifi', '0') === '1' ? 'checked' : ''}></label>
+  </div></div>
+  <div><h2>YouTube</h2><div class="optgroup">
+    <button class="opt" id="sYt">${IC('#5856d6', P_LIST)}<span>Playlists de YouTube<small>Arma tus listas con lo que ya tienes y ve cuáles te faltan</small></span><span class="val">›</span></button>
+    ${ytOk() ? `<button class="opt" id="sYtOut">${IC('#8e8e93', P_LOCK)}<span>Desconectar cuenta de Google<small>También desconecta Drive</small></span></button>` : ''}
   </div></div>
   <div><h2>Comprimir videos</h2><div class="optgroup">
     <label class="opt">${IC('#ff9500', P_BOX)}<span>Comprimir en automático los videos grandes<small>Los de más de 50 MB se bajan solos al tamaño de abajo, al agregarlos o bajarlos de Drive</small></span><input type="checkbox" class="tgl" id="sCompAuto" ${compAutoOn() ? 'checked' : ''}></label>
@@ -4231,7 +4247,7 @@ async function renderSettings() {
   on('sAllAud', 'onclick', () => { const l = tracks.filter(canToAudio);
     ask(`¿Pasar tus ${l.length} videos a solo audio? Se quita la imagen del video y te quedas con la canción. Liberas como ${fmtSize(sumSize(l) * 0.88)}. No se puede deshacer.`, 'Pasar a audio', () => convertToAudio(l)); });
   on('sDrvIn', 'onclick', openDrive); on('sDrvOpen', 'onclick', openDrive);
-  on('sDrvOut', 'onclick', () => { try { if (Drive.token) google.accounts.oauth2.revoke(Drive.token, () => {}); } catch {} Drive.token = null; ls.set('amx.driveUser', ''); toast('Drive desconectado'); renderSettings(); });
+  on('sDrvOut', 'onclick', googleOut); on('sYtOut', 'onclick', googleOut); on('sYt', 'onclick', openYT);
   el.querySelectorAll('#sDrvMode button').forEach(b => b.onclick = () => { Drive.mode = b.dataset.v; ls.set('amx.driveMode', Drive.mode); renderSettings(); });
   on('sWifi', 'onchange', e => ls.set('amx.driveWifi', e.target.checked ? '1' : '0'));
   on('sClrIA', 'onclick', () => ask('¿Borrar el motor de IA? Se vuelve a bajar (unos 120 MB) la próxima vez que lo uses.', 'Borrar', async () => { await caches.delete('amx-ia'); toast('Listo'); updateStorage(); renderSettings(); }));
@@ -4772,6 +4788,245 @@ function openSpace() {
   };
 }
 $('#spClose').onclick = closeSheets;
+
+/* ===================== Playlists de YouTube =====================
+   Solo lee tus listas (youtube.readonly) y las compara con lo que ya tienes en la app.
+   No reproduce, baja ni mezcla nada de YouTube: sus reglas no lo permiten.
+   Lo leído vive en memoria: al cerrar la app no queda guardado.
+   ================================================================ */
+const YT_SCOPE = 'https://www.googleapis.com/auth/youtube.readonly';
+const YT = { token:null, exp:0, lists:null, likes:'', cur:null, seq:0 };
+const ytOk = () => YT.token && Date.now() < YT.exp;
+const YT_STOP = new Set('el la los las de del y e a al the and of un una lo'.split(' '));
+const YT_WEAK = new Set('banda grupo conjunto orquesta sonora los las mc dj'.split(' '));   // solas no prueban que sea el mismo artista
+const YT_VER = [['vivo', /\b(en vivo|live|en directo|en concierto)\b/], ['remix', /\bremix\b/], ['acus', /\b(acustic[oa]|acoustic|unplugged)\b/],
+  ['kar', /\b(karaoke|instrumental|pista)\b/], ['cover', /\bcover\b/], ['vel', /\b(slowed|sped up|speed up|nightcore)\b/]];
+const YT_JUNK = /\b(official|oficial|video ?clip|video|audio|visualizer|lyrics?|letra|estreno|hd|hq|4k|1080p|720p|remaster(ed|izado)?|topic)\b/g;
+const ytPlain = s => String(s || '').normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().replace(/['’`´]/g, '');
+const ytVer = s => { const p = ytPlain(s).replace(/[^\p{L}\p{N}]+/gu, ' '); return YT_VER.filter(([, r]) => r.test(p)).map(x => x[0]).join(); };
+function ytTok(s) {
+  const p = ytPlain(s).replace(/[^\p{L}\p{N}]+/gu, ' ');
+  const w = p.replace(YT_JUNK, ' ').split(' ').filter(x => x && !/^(ft|feat|featuring|prod|vevo|x)$/.test(x));
+  return w.length ? w : p.split(' ').filter(Boolean);
+}
+const ytKey = s => { const w = ytTok(s), k = w.filter(x => !YT_STOP.has(x)); return [...new Set(k.length ? k : w)]; };
+// Iguales, o con una letra de diferencia si la palabra es larga
+function ytSame(a, b) {
+  if (a === b) return true;
+  if (Math.min(a.length, b.length) < 5 || Math.abs(a.length - b.length) > 1 || /\d/.test(a + b)) return false;
+  let i = 0; while (i < a.length && a[i] === b[i]) i++;
+  const x = a.slice(i), y = b.slice(i);
+  return x.slice(1) === y.slice(1) || x.slice(1) === y || x === y.slice(1);
+}
+const ytHas = (list, w) => list.some(x => ytSame(x, w));
+// "Artista - Canción (Video Oficial)" del canal X → {song, artist, all, ver}
+function ytParse(title, channel) {
+  const ch = String(channel || '').replace(/\s*-\s*topic$/i, '').replace(/vevo$/i, '').trim(), topic = /-\s*topic$/i.test(channel || '');
+  const base = title.replace(/[(\[{][^)\]}]*[)\]}]/g, ' ').replace(/\b(ft|feat|featuring)\b\.?.*$/i, '');
+  const parts = (topic ? [base] : base.split(/\s+[-–—]\s+|\s*[|•]\s*|\s+\/\/\s+/)).map(x => x.trim()).filter(x => ytKey(x).length);
+  let artist = ch, song = parts[0] || title;
+  if (parts.length > 1) {
+    const cw = ytKey(ch), cj = ytPlain(ch).replace(/[^\p{L}\p{N}]/gu, ''), like = p => { const k = ytKey(p); return k.every(w => ytHas(cw, w)) || ytTok(p).join('') === cj; };
+    [artist, song] = like(parts[1]) && !like(parts[0]) ? [parts[1], parts[0]] : [parts[0], parts[1]];
+  }
+  return {song: ytKey(song), artist: ytKey(artist), chan: ytPlain(ch).replace(/[^\p{L}\p{N}]/gu, ''), all: [...new Set([...ytTok(title), ...ytTok(ch)])], ver: ytVer(title)};
+}
+function ytLocal() {
+  const idx = new Map(), out = [];
+  for (const t of tracks) {
+    if (t.inst) continue;
+    const texts = [`${t.artist || ''} ${tidyName(t.title)}`];
+    if (t.name && !t.renamed && !t.artist) texts.push(tidyName(t.name.replace(/\.[^/.]+$/, '').replace(/^\s*\d{1,3}\s*[-._]\s+/, '')));
+    const by = t.artist ? ytKey(t.artist).filter(w => !YT_WEAK.has(w)) : [];
+    const l = {t, bags: [...new Set(texts)].map(s => ({w: [...new Set(ytTok(s))], by, ver: ytVer(s)}))};
+    out.push(l);
+    for (const w of new Set(l.bags.flatMap(b => b.w))) (idx.get(w) || idx.set(w, []).get(w)).push(l);
+  }
+  return {idx, out};
+}
+// 2 = es la misma, 1 = tal vez, 0 = no
+function ytScore(p, bag) {
+  const hit = p.song.filter(w => ytHas(bag.w, w)).length / p.song.length;
+  if (hit < .7) return [0, 0];
+  const strong = p.artist.filter(w => !YT_WEAK.has(w)), need = strong.length ? strong : p.artist;
+  const extra = bag.w.filter(w => !YT_STOP.has(w) && !ytHas(p.all, w) && !(w.length > 2 && p.chan.includes(w)));
+  // El canal puede venir pegado ("BandaMSVEVO"): se busca la palabra adentro
+  const notSong = bag.w.filter(w => !YT_STOP.has(w) && !ytHas(p.song, w));
+  const art = bag.by.length > 0 && bag.by.every(w => ytHas(p.all, w)) || need.length && need.filter(w => ytHas(bag.w, w)).length / need.length >= .5
+    || notSong.some(w => w.length > 2 && !YT_WEAK.has(w) && p.chan.includes(w));
+  const pts = hit * 10 + (art ? 5 : 0) - extra.length;
+  let r = 0;
+  if (hit === 1 && art && !extra.length) r = 2;
+  else if (art) r = extra.length <= 3 || hit === 1 && extra.length <= 5 ? 1 : 0;
+  else if (hit === 1 && !extra.length) r = p.song.length >= 3 ? 2 : 1;      // tu archivo no trae artista
+  else if (hit === 1 && p.song.length >= 3 && extra.length <= 3) r = 1;     // misma canción, otro artista
+  if (r === 2 && p.ver !== bag.ver) r = 1;                                  // en vivo, remix, karaoke…
+  return [r, pts - (p.ver !== bag.ver ? 3 : 0)];
+}
+async function ytMatch(items) {
+  const {idx} = ytLocal(); let n = 0;
+  for (const it of items) {
+    const p = ytParse(it.title, it.channel), cand = new Set(p.song.flatMap(w => idx.get(w) || []));
+    let best = null, bs = [0, -99];
+    for (const l of cand) for (const b of l.bags) {
+      const s = ytScore(p, b);
+      if (s[0] && (s[0] > bs[0] || s[0] === bs[0] && (s[1] > bs[1] || s[1] === bs[1] && l.t.fav && !best.fav))) { bs = s; best = l.t; }
+    }
+    it.t = best; it.lvl = bs[0]; it.on = bs[0] === 2;
+    if (++n % 40 === 0) await yieldUI();
+  }
+}
+
+function ytAuth(pick) {
+  return googleAuth(YT_SCOPE, pick ? 'select_account' : '').then(r => { YT.token = r.token; YT.exp = r.exp; YT.lists = null; });
+}
+async function ytApi(path, params) {
+  const r = await fetch(`https://www.googleapis.com/youtube/v3/${path}?` + new URLSearchParams(params), {headers: {Authorization: 'Bearer ' + YT.token}});
+  if (r.ok) return r.json();
+  let er = {}; try { er = (await r.json()).error || {}; } catch {}
+  const why = er.errors?.[0]?.reason || '', e = new Error(er.message || 'YouTube respondió ' + r.status); e.why = why;
+  if (r.status === 401) { YT.token = null; e.auth = true; e.message = 'Hay que dar permiso otra vez'; }
+  else if (/accessNotConfigured|SERVICE_DISABLED/i.test(why + JSON.stringify(er.details || ''))) e.setup = true;
+  else if (/insufficientPermissions|ACCESS_TOKEN_SCOPE/i.test(why + JSON.stringify(er.details || ''))) { YT.token = null; e.auth = true; e.message = 'Falta palomear el permiso de YouTube en la ventana de Google'; }
+  else if (/quotaExceeded|rateLimit/i.test(why)) e.message = 'Se acabó el límite de consultas a YouTube por hoy. Intenta mañana.';
+  else if (why === 'channelNotFound') e.message = 'Esa cuenta no tiene listas en YouTube. Prueba con otra cuenta.';
+  else if (/playlistNotFound|playlistItemsNotAccessible|playlistForbidden/.test(why)) e.message = 'No pude abrir esa lista: es privada de otra cuenta o el link no sirve.';
+  return Promise.reject(e);
+}
+async function ytAll(path, params, seq, step) {
+  const out = []; let pageToken = '';
+  do {
+    const j = await ytApi(path, {...params, maxResults: 50, ...(pageToken ? {pageToken} : {})});
+    if (seq !== YT.seq) throw Object.assign(new Error('cancelado'), {gone: true});
+    out.push(...(j.items || [])); pageToken = j.nextPageToken || ''; step?.(out.length, j.pageInfo?.totalResults || 0);
+  } while (pageToken);
+  return out;
+}
+const YT_LINK = id => `https://www.youtube.com/watch?v=${encodeURIComponent(id)}`;
+const P_LIST = 'M3 6h12v2H3zm0 5h12v2H3zm0 5h8v2H3zm14-6v5.3A3 3 0 1 0 19 18v-6h3v-2z';
+const ytLegal = () => `<details class="ytlegal"><summary>Privacidad y condiciones</summary><p>AutoMix usa los servicios de la API de YouTube solo para leer tus listas y compararlas aquí, en tu dispositivo. No cambia nada en tu cuenta, no manda tus listas a otro lado y las olvida al cerrar la app. Se queda la playlist que tú crees, con tus propios archivos.</p>
+  <p>Al usarlo aceptas las <a href="https://www.youtube.com/t/terms" target="_blank" rel="noopener">Condiciones de YouTube</a>. Ve también la <a href="https://policies.google.com/privacy" target="_blank" rel="noopener">Privacidad de Google</a>. Puedes quitar el permiso aquí con Desconectar o en <a href="https://myaccount.google.com/permissions" target="_blank" rel="noopener">tu cuenta de Google</a>.</p></details>`;
+
+function openYT() { closeSheets(); openSheet('#ytSheet'); if (driveCid()) gisLoad().catch(() => {}); ytRender(); }
+function ytRender() {
+  if (!driveCid()) { openDrive(); return toast('Primero configura tu cuenta de Google'); }
+  if (!ytOk()) return ytConnect();
+  if (YT.cur) return ytResult();
+  if (YT.lists) return ytPick();
+  ytLoad();
+}
+function ytConnect(msg) {
+  const el = $('#yt');
+  el.innerHTML = `<h3>Playlists de YouTube</h3>
+    ${msg ? `<p class="note">${esc(msg)}</p>` : ''}
+    <p class="drvsum">Elige una lista de YouTube o YouTube Music y AutoMix arma la misma playlist <b>con las canciones que ya tienes</b>. También te dice cuáles te faltan.</p>
+    <p class="drvsum">Solo lee tus listas. La música suena de tus archivos, no de YouTube.</p>
+    <div class="btnrow"><button class="btn" id="ytNo">Cerrar</button><button class="btn primary" id="ytGo">Conectar con Google</button></div>${ytLegal()}`;
+  $('#ytNo').onclick = closeSheets;
+  $('#ytGo').onclick = () => ytLogin();
+}
+async function ytLogin(pick) {
+  try { await ytAuth(pick); } catch (e) { return toast(e.message, 4000); }
+  YT.cur = null; if ($('#ytSheet').classList.contains('open')) ytRender(); if (page === 'set') renderSettings();
+}
+function ytBusy(t) { $('#yt').innerHTML = `<h3>Playlists de YouTube</h3><p class="drvsum" id="ytStep">${esc(t)}</p><div class="btnrow"><button class="btn" id="ytNo">Cancelar</button></div>`;
+  $('#ytNo').onclick = () => { YT.seq++; YT.cur = null; if (YT.lists) ytPick(); else closeSheets(); }; }
+function ytFail(e, retry) {
+  if (e.gone) return;
+  if (e.auth) return ytConnect(e.message);
+  const num = driveCid().split('-')[0], el = $('#yt');
+  el.innerHTML = e.setup ? `<h3>Falta un paso</h3>
+    <p class="drvsum">Hay que prender YouTube en tu proyecto de Google. Es gratis y se hace <b>una sola vez</b>:</p>
+    <ol class="steps"><li>Abre <a href="https://console.cloud.google.com/apis/library/youtube.googleapis.com?project=${esc(num)}" target="_blank" rel="noopener">YouTube Data API v3</a> con la cuenta donde creaste el proyecto.</li><li>Toca <b>Habilitar</b>.</li><li>Espera un par de minutos, regresa y toca <b>Reintentar</b>.</li></ol>
+    <div class="btnrow"><button class="btn" id="ytNo">Cerrar</button><button class="btn primary" id="ytGo">Reintentar</button></div>`
+    : `<h3>Playlists de YouTube</h3><p class="note">${esc(navigator.onLine === false ? 'No hay internet.' : e.message)}</p>
+    <div class="btnrow"><button class="btn" id="ytNo">${YT.lists ? 'Volver' : 'Otra cuenta'}</button><button class="btn primary" id="ytGo">Reintentar</button></div>`;
+  $('#ytNo').onclick = e.setup ? closeSheets : () => { YT.cur = null; if (YT.lists) ytPick(); else ytLogin(true); };
+  $('#ytGo').onclick = retry;
+}
+async function ytLoad() {
+  const seq = ++YT.seq; ytBusy('Leyendo tus listas…');
+  try {
+    const ch = await ytApi('channels', {part: 'contentDetails', mine: 'true'});
+    const lists = await ytAll('playlists', {part: 'snippet,contentDetails', mine: 'true'}, seq);
+    YT.likes = ch.items?.[0]?.contentDetails?.relatedPlaylists?.likes || '';
+    YT.lists = lists.map(p => ({id: p.id, name: p.snippet?.title || 'Sin nombre', n: p.contentDetails?.itemCount ?? 0}));
+    ytPick();
+  } catch (e) { if (seq === YT.seq) ytFail(e, ytLoad); }
+}
+function ytPick() {
+  const el = $('#yt'), ico = `<svg viewBox="0 0 24 24"><path d="${P_LIST}"/></svg>`;
+  el.innerHTML = `<h3>Playlists de YouTube</h3>
+    <div class="dlist">${YT.likes ? `<button class="opt" data-yl="likes">${ico}<span>Videos que me gustan<small>Todo a lo que le diste "me gusta" en YouTube</small></span></button>` : ''}${YT.lists.map((p, i) => `<button class="opt" data-yl="${i}">${ico}<span>${esc(p.name)}<small>${p.n} elemento${p.n === 1 ? '' : 's'}</small></span></button>`).join('')}
+      ${YT.lists.length ? '' : '<div class="opt dfile"><span>Esta cuenta no tiene listas creadas<small>Cambia de cuenta o pega el link de una lista</small></span></div>'}</div>
+    <label class="field">¿No sale la que buscas? Pega su link<span class="tagadd" style="margin:0"><input id="ytUrl" placeholder="https://music.youtube.com/playlist?list=…" autocomplete="off" autocapitalize="off" spellcheck="false" inputmode="url"><button id="ytUrlGo">Abrir</button></span></label>
+    <div class="btnrow"><button class="btn" id="ytAcc">Cambiar cuenta</button><button class="btn primary" id="ytNo">Cerrar</button></div>${ytLegal()}`;
+  el.querySelectorAll('[data-yl]').forEach(b => b.onclick = () => ytOpen(b.dataset.yl === 'likes' ? {id: YT.likes, name: 'Me gusta de YouTube'} : YT.lists[+b.dataset.yl]));
+  $('#ytNo').onclick = closeSheets; $('#ytAcc').onclick = () => ytLogin(true);
+  const go = async () => {
+    const v = $('#ytUrl').value.trim(), id = (v.match(/[?&]list=([\w-]+)/)?.[1] || (/^[\w-]{12,}$/.test(v) ? v : '')).replace(/^VL(?=PL|OL|RD)/, '');
+    if (!id) return toast('Ese link no trae una lista. Debe decir "list=" en alguna parte.', 4000);
+    ytOpen({id, name: ''});
+  };
+  $('#ytUrlGo').onclick = go; $('#ytUrl').onkeydown = e => { if (e.key === 'Enter') go(); };
+}
+async function ytOpen(pl) {
+  const seq = ++YT.seq; ytBusy('Leyendo la lista…');
+  try {
+    let name = pl.name;
+    if (!name) name = (await ytApi('playlists', {part: 'snippet', id: pl.id})).items?.[0]?.snippet?.title || 'Lista de YouTube';
+    const raw = await ytAll('playlistItems', {part: 'snippet', playlistId: pl.id}, seq, (n, all) => { const s = $('#ytStep'); if (s) s.textContent = `Leyendo ${n}${all ? ' de ' + all : ''}…`; });
+    // Las borradas o privadas llegan sin canal
+    const ok = raw.filter(x => x.snippet?.videoOwnerChannelTitle), items = ok.map(x => ({vid: x.snippet.resourceId?.videoId || '', title: x.snippet.title, channel: x.snippet.videoOwnerChannelTitle}));
+    const s = $('#ytStep'); if (s) s.textContent = `Buscando ${items.length} en tu biblioteca…`;
+    await ytMatch(items);
+    if (seq !== YT.seq) return;
+    YT.cur = {name, items, gone: raw.length - ok.length}; ytResult();
+  } catch (e) { if (seq === YT.seq) ytFail(e, () => ytOpen(pl)); }
+}
+const ytArtist = it => it.channel.replace(/\s*-\s*topic$/i, '').replace(/vevo$/i, '');
+const ytLine = it => / [-–—] /.test(it.title) ? it.title : `${ytArtist(it)} - ${it.title}`;
+function ytResult() {
+  const c = YT.cur, el = $('#yt'), sure = c.items.filter(x => x.lvl === 2), maybe = c.items.filter(x => x.lvl === 1), miss = c.items.filter(x => !x.lvl);
+  const mine = t => esc(t.title + (t.artist ? ' · ' + t.artist : ''));
+  c.items.forEach((x, i) => x.i = i);
+  const pick = x => `<label class="opt"><span>${esc(x.title)}<small>Tu archivo: ${mine(x.t)}</small></span><input type="checkbox" class="tgl" data-yi="${x.i}" ${x.on ? 'checked' : ''}></label>`;
+  el.innerHTML = `<h3>${esc(c.name)}</h3>
+    <p class="drvsum">Lista de YouTube · ${c.items.length} canci${c.items.length === 1 ? 'ón' : 'ones'}${c.gone ? ` · ${c.gone} ya no está${c.gone === 1 ? '' : 'n'} disponible${c.gone === 1 ? '' : 's'}` : ''}</p>
+    <div class="spbox ytbox">
+      ${maybe.length ? `<h4>¿Es la misma? · ${maybe.length}</h4><p class="drvsum">Se parecen, pero no estoy seguro. Prende las que sí.</p><div class="optgroup">${maybe.map(pick).join('')}</div>` : ''}
+      <h4>Te faltan · ${miss.length}</h4>${miss.length ? `<div class="optgroup">${miss.map(x => `<a class="opt" href="${YT_LINK(x.vid)}" target="_blank" rel="noopener"><span>${esc(x.title)}<small>${esc(ytArtist(x))}</small></span><small>YouTube ↗</small></a>`).join('')}</div>` : `<p class="drvsum">${c.items.length ? 'Ninguna 👌' : 'Esta lista está vacía.'}</p>`}
+      ${sure.length ? `<h4>Ya las tienes · ${sure.length}</h4><div class="optgroup">${sure.map(pick).join('')}</div>` : ''}
+    </div>
+    <div class="btnrow"><button class="btn" id="ytBack">Otra lista</button><button class="btn" id="ytCopy" ${miss.length ? '' : 'hidden'}>Copiar faltantes</button></div>
+    <div class="btnrow"><button class="btn primary" id="ytMake"></button></div>`;
+  const chosen = () => { const s = new Set(); return c.items.filter(x => x.on && x.t && tracks.includes(x.t) && !s.has(x.t.id) && s.add(x.t.id)).map(x => x.t); };
+  const btn = () => { const n = chosen().length, ex = playlists.some(p => p.name === c.name), b = $('#ytMake');
+    b.disabled = !n; b.textContent = !n ? 'No hay canciones para la playlist' : ex ? `Actualizar tu playlist con ${n}` : `Crear playlist con ${n}`; };
+  btn();
+  el.querySelectorAll('[data-yi]').forEach(b => b.onchange = () => { c.items[+b.dataset.yi].on = b.checked; btn(); });
+  $('#ytBack').onclick = () => { YT.cur = null; if (YT.lists) ytPick(); else ytLoad(); };
+  $('#ytCopy').onclick = async () => {
+    const txt = miss.map(ytLine).join('\n');
+    try { await navigator.clipboard.writeText(txt); toast(`${miss.length} copiada${miss.length === 1 ? '' : 's'}. Pégalas donde quieras.`, 3000); }
+    catch { offerDownload(new Blob([txt], {type: 'text/plain'}), `Me faltan - ${c.name.replace(/[\\/:*?"<>|]+/g, ' ')}.txt`); }
+  };
+  $('#ytMake').onclick = () => {
+    const l = chosen(); if (!l.length) return;
+    let p = playlists.find(x => x.name === c.name);
+    if (p) addToPl(p, l);
+    else { p = {id: newId(), name: c.name, ids: l.map(t => t.id), created: Date.now()}; playlists.push(p); savePl(); toast(`"${p.name}" creada con ${l.length}`); }
+    closeSheets(); showPage('lib'); setFilter('pl:' + p.id);
+  };
+}
+// Google quita los permisos de toda la app a la vez: Drive y YouTube se desconectan juntos.
+function googleOut() {
+  const tk = Drive.token || YT.token;
+  try { if (tk) google.accounts.oauth2.revoke(tk, () => {}); } catch {}
+  Drive.token = YT.token = null; YT.lists = YT.cur = null; YT.likes = ''; YT.seq++; ls.set('amx.driveUser', '');
+  toast('Cuenta de Google desconectada'); renderSettings();
+}
+$('#pickYT').onclick = openYT;
 
 /* ===================== Arranque ===================== */
 (async () => {

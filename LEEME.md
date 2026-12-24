@@ -1,3 +1,12 @@
+# AutoMix MX 3.9: tus playlists de YouTube
+
+- En **+** toca **Playlist de YouTube** (también está en Configuración), entra con tu cuenta de Google y elige una lista. AutoMix la compara con lo que ya tienes, arma la misma playlist con las que coinciden y te enseña las que te faltan.
+- Las dudosas (en vivo, remix, nombre parecido) salen aparte en **¿Es la misma?** para que tú decidas.
+- Si después agregas las que faltaban, abre la misma lista y toca **Actualizar tu playlist**.
+- Si una lista de YouTube Music no sale, pega su link.
+- Solo lee tus listas: no reproduce, baja ni mezcla nada de YouTube, porque sus reglas no lo permiten.
+- **Una sola vez:** en el proyecto de Google Cloud donde está tu ID de cliente, habilita **YouTube Data API v3**. La cuenta que uses debe estar como usuario de prueba, igual que con Drive.
+
 # AutoMix MX 3.2: playlists y selección múltiple
 
 - **Playlists:** en Biblioteca toca **+ Playlist** para crear una. Cada playlist sale como chip junto a Todo/Canciones/Videos, en la barra lateral (compu) y en Inicio ("Tus playlists"). Adentro: Reproducir, Aleatorio, Renombrar y Borrar (borrar la playlist no borra tus canciones).
